@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101111">
+  <meta name="description" content="Rediscover your liked and saved TikTok videos. A cover-first library that stays on your device.">
+  <meta name="referrer" content="no-referrer">
+  <title>Scrollback — Find the good stuff again</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.mjs" type="module"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to library</a>
+  <aside class="sidebar" aria-label="Library navigation">
+    <a class="brand" href="./" aria-label="Scrollback home"><span class="brand-mark"><svg aria-hidden="true"><use href="icons.svg#rewind"/></svg></span>scrollback<span class="brand-dot">.</span></a>
+    <div class="rail-heading">YOUR COLLECTION</div>
+    <nav class="rail-nav" aria-label="Collections">
+      <button class="nav-item active" data-collection="all" aria-current="page"><svg aria-hidden="true"><use href="icons.svg#grid"/></svg><span>All videos</span><span id="totalCount" class="nav-count">0</span></button>
+      <button class="nav-item" data-collection="likes"><svg aria-hidden="true"><use href="icons.svg#heart"/></svg><span>Liked videos</span><span id="likesCount" class="nav-count">0</span></button>
+      <button class="nav-item" data-collection="favorites"><svg aria-hidden="true"><use href="icons.svg#bookmark"/></svg><span>Favorites</span><span id="favoritesCount" class="nav-count">0</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="device-note"><svg aria-hidden="true"><use href="icons.svg#lock"/></svg><div><strong>Just you. Your device.</strong><p>Your export stays in this browser.</p></div></div>
+      <button class="nav-item" id="settingsBtn"><svg aria-hidden="true"><use href="icons.svg#settings"/></svg><span>Settings &amp; privacy</span></button>
+      <div class="rail-footer"><span>LESS SCROLLING. MORE FINDING.</span><span>Made for your memories.</span></div>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand mobile-brand" href="./"><span class="brand-mark"><svg aria-hidden="true"><use href="icons.svg#rewind"/></svg></span>scrollback<span class="brand-dot">.</span></a>
+      <span class="topbar-label">Your personal video time capsule</span>
+      <div class="topbar-actions"><span class="local-label"><svg aria-hidden="true"><use href="icons.svg#lock"/></svg>On this device</span><button class="button button-small" id="importBtn"><svg aria-hidden="true"><use href="icons.svg#upload"/></svg><span>Import TikTok data</span></button><button class="icon-button mobile-settings" id="settingsBtnMobile" aria-label="Settings and privacy"><svg aria-hidden="true"><use href="icons.svg#settings"/></svg></button></div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="emptyState" class="welcome" aria-labelledby="welcomeTitle">
+        <div class="welcome-copy">
+          <span class="eyebrow"><span class="small-line"></span>YOUR FEED, REFOUND</span>
+          <h1 id="welcomeTitle">The good stuff.<br><span>Worth coming<br class="desktop-break"> back to.</span></h1>
+          <p class="welcome-description">That recipe. That place. That one video.<br>Turn your TikTok likes and favorites into a library you can actually find things in.</p>
+          <div class="welcome-actions"><button class="button button-primary" id="importEmptyBtn"><svg aria-hidden="true"><use href="icons.svg#upload"/></svg>Import your TikTok data</button><button class="text-button" id="demoBtn">Take a look around</button></div>
+          <p class="import-hint"><svg aria-hidden="true"><use href="icons.svg#file"/></svg>Start with your <code>user_data_tiktok.json</code></p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-orbit"></div>
+          <div class="memory-card memory-card-back">
+            <svg viewBox="0 0 220 340" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#667c84"/><stop offset="1" stop-color="#e7a568"/></linearGradient></defs><rect width="220" height="340" fill="url(#sunset)"/><circle cx="161" cy="115" r="36" fill="#fce1a6"/><path d="M0 187 61 119 102 170 162 144 220 185V340H0Z" fill="#3a5e59"/><path d="M0 226 73 186 129 236 220 195V340H0Z" fill="#1b403f"/><path d="m60 340 39-117h15l47 117" fill="#b2a386"/><path d="m106 233-7 32m-6 17-12 42" stroke="#ece0b8" stroke-width="3"/><path d="M0 283 50 264l10 76H0m220-57-50-19-9 76h59" fill="#12332e"/></svg>
+            <span class="preview-play"><svg><use href="icons.svg#play"/></svg></span><span class="art-card-label">the scenic route</span>
+          </div>
+          <div class="memory-card memory-card-main">
+            <svg viewBox="0 0 220 340" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="window" x2="0" y2="1"><stop stop-color="#e9be8a"/><stop offset="1" stop-color="#9b6447"/></linearGradient></defs><rect width="220" height="340" fill="#584d3a"/><rect x="16" y="0" width="188" height="237" fill="url(#window)"/><path d="M16 24h188M73 0v236M145 0v236M16 134h188" stroke="#282f28" stroke-width="9"/><path d="M17 180c30-62 39-91 65-91s40 46 65 48 36-28 57-24v124H17Z" fill="#6b7550" opacity=".65"/><path d="m0 237 220-12v115H0" fill="#51311f"/><ellipse cx="111" cy="285" rx="71" ry="26" fill="#2d211c"/><ellipse cx="110" cy="277" rx="68" ry="24" fill="#d7b18a"/><path d="M77 237h59v33c-2 22-54 22-59 0Z" fill="#eee0ca"/><path d="M136 243h12c23 0 20 25-11 26" fill="none" stroke="#e6d3b6" stroke-width="8"/><ellipse cx="106" cy="239" rx="29" ry="8" fill="#482c1f"/><path d="M97 220c-9-16 13-19 4-35m16 35c-8-14 11-17 5-30" fill="none" stroke="#e5d6b7" stroke-width="3" opacity=".5"/><path d="m10 310 51-12 31 14-55 16Z" fill="#d3a16c"/></svg>
+            <span class="preview-play"><svg><use href="icons.svg#play"/></svg></span><span class="art-card-label">a slower kind of morning</span><span class="art-card-favorite"><svg><use href="icons.svg#bookmark"/></svg></span>
+          </div>
+          <div class="memory-card memory-card-front">
+            <svg viewBox="0 0 220 340" xmlns="http://www.w3.org/2000/svg"><rect width="220" height="340" fill="#657079"/><path d="M0 0h220v71H0" fill="#8d9497"/><rect y="84" width="73" height="221" fill="#514c44"/><rect x="83" y="26" width="68" height="278" fill="#b79479"/><rect x="163" y="99" width="57" height="205" fill="#414d4f"/><path d="M0 303h220v37H0" fill="#303b3c"/><path d="M80 340 104 244h23l35 96" fill="#6b6b61"/><g fill="#d4bc8f"><path d="M15 108h15v29H15Zm28 0h15v29H43ZM15 159h15v29H15Zm28 0h15v29H43ZM94 55h14v25H94Zm27 0h14v25h-14ZM94 100h14v25H94Zm27 0h14v25h-14ZM94 145h14v25H94Zm27 0h14v25h-14ZM175 125h14v26h-14Zm0 47h14v26h-14"/></g><path d="M151 234h58v12h-58" fill="#e5754a"/><path d="M151 246h58v8h-58" fill="#e0b88b"/><path d="M0 260h72v16H0" fill="#59836e"/><circle cx="56" cy="290" r="23" fill="#304c3a"/><path d="M56 294v36" stroke="#1d2a26" stroke-width="5"/></svg>
+            <span class="preview-play"><svg><use href="icons.svg#play"/></svg></span><span class="art-card-label">somewhere to get lost</span>
+          </div>
+          <span class="art-sticker"><svg><use href="icons.svg#rewind"/></svg>Oh, there it is.</span>
+          <span class="art-caption">A little preview of what’s possible.</span>
+        </div>
+        <div class="welcome-features">
+          <div><span class="feature-icon"><svg aria-hidden="true"><use href="icons.svg#image"/></svg></span><h2>Recognize it by the cover.</h2><p>Your saved moments, finally in view.</p></div>
+          <div><span class="feature-icon"><svg aria-hidden="true"><use href="icons.svg#eye-off"/></svg></span><h2>Skip the dead ends.</h2><p>Only loaded covers in your main library.</p></div>
+          <div><span class="feature-icon"><svg aria-hidden="true"><use href="icons.svg#play"/></svg></span><h2>Back to the video.</h2><p>Try playback here, or open it in TikTok.</p></div>
+        </div>
+      </section>
+
+      <section id="librarySection" class="library" aria-labelledby="libraryTitle" hidden>
+        <div class="library-heading"><div><span class="eyebrow">YOUR FEED, REFOUND</span><h1 id="libraryTitle">All videos<span class="heading-dot">.</span></h1><p id="librarySubtitle">A second look at the things you loved.</p></div><span class="library-tag" id="demoBadge" hidden>DEMO LIBRARY</span></div>
+        <div class="library-toolbar">
+          <label class="search-field" for="searchInput"><svg aria-hidden="true"><use href="icons.svg#search"/></svg><span class="sr-only">Search video titles, creators, dates or IDs</span><input id="searchInput" type="search" placeholder="Find a video, creator, or date…" autocomplete="off"></label>
+          <label class="select-field sort-field"><span class="sr-only">Sort videos</span><select id="sortSelect"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+          <button class="button filter-button" id="filterBtn"><svg aria-hidden="true"><use href="icons.svg#filter"/></svg>Filters</button>
+        </div>
+        <div class="library-summary"><p><strong id="visibleCount">0</strong> <span id="resultLabel">videos in view</span></p><span class="cover-label"><svg aria-hidden="true"><use href="icons.svg#check"/></svg>Loaded covers only</span></div>
+        <div class="scan-panel" id="scanPanel"><div class="scan-copy"><svg aria-hidden="true"><use href="icons.svg#image"/></svg><div><strong>Bring your library into focus</strong><p id="scanStatus" role="status">Check a batch of videos to find their covers.</p></div></div><div class="scan-actions"><button id="scanBtn" class="button button-small">Find more covers</button><button id="pauseBtn" class="button button-small" hidden><svg aria-hidden="true"><use href="icons.svg#pause"/></svg>Pause</button><button id="retryBtn" class="icon-button" aria-label="Retry videos whose covers did not load" title="Retry failed lookups"><svg aria-hidden="true"><use href="icons.svg#refresh"/></svg></button></div><progress id="scanProgress" max="100" value="0" aria-label="Cover check progress" hidden></progress></div>
+        <div id="grid" class="video-grid" aria-label="Video library"></div>
+        <div class="pagination" id="pagination"><button id="pagePrev" class="button" aria-label="Previous page"><svg class="icon-flip" aria-hidden="true"><use href="icons.svg#chevron"/></svg>Previous</button><span id="pageLabel">Page 1 of 1</span><button id="pageNext" class="button" aria-label="Next page">Next<svg aria-hidden="true"><use href="icons.svg#chevron"/></svg></button></div>
+        <p class="library-footnote">Covers are a preview, not a guarantee of playback. Videos without a loaded cover are kept out of this view and can be retried in Filters.</p>
+      </section>
+    </main>
+    <footer class="main-footer"><span>A better way back.</span><span>SCROLLBACK <span class="footer-dot">/</span> APIRAK09</span></footer>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Collections"><button class="active" data-collection="all" aria-current="page"><svg aria-hidden="true"><use href="icons.svg#grid"/></svg><span>Library</span></button><button data-collection="likes"><svg aria-hidden="true"><use href="icons.svg#heart"/></svg><span>Liked</span></button><button data-collection="favorites"><svg aria-hidden="true"><use href="icons.svg#bookmark"/></svg><span>Favorites</span></button><button id="importBtnMobile"><svg aria-hidden="true"><use href="icons.svg#upload"/></svg><span>Import</span></button></nav>
+
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+  <dialog id="importDialog" class="dialog import-dialog" aria-labelledby="importTitle"><div class="dialog-header"><span class="eyebrow">MAKE YOURSELF AT HOME</span><button id="importCloseBtn" class="icon-button" aria-label="Close import"><svg aria-hidden="true"><use href="icons.svg#close"/></svg></button></div><span class="dialog-hero-icon"><svg aria-hidden="true"><use href="icons.svg#upload"/></svg></span><h2 id="importTitle">Your likes.<br>A whole new look.</h2><p>Choose the JSON file from your TikTok data download. We’ll find your liked and favorited videos and build your library.</p><div class="file-drop"><svg aria-hidden="true"><use href="icons.svg#file"/></svg><strong>user_data_tiktok.json</strong><span>JSON export from TikTok</span><button id="importConfirmBtn" class="button button-primary">Choose your JSON file</button></div><p id="importError" class="inline-error" role="alert" hidden></p><div class="privacy-callout"><svg aria-hidden="true"><use href="icons.svg#lock"/></svg><p><strong>Your file stays in this browser.</strong> Cover lookups send individual video links to TikWM, a third-party service. Opening a video connects to TikTok. Your full export is never uploaded.</p></div><details class="import-help"><summary>Where do I find my TikTok data?</summary><p>In TikTok, open <strong>Settings and privacy → Account → Download your data</strong>. Request a JSON export, download it when it’s ready, and choose the JSON file here.</p></details></dialog>
+
+  <dialog id="filterDialog" class="dialog filter-dialog" aria-labelledby="filterTitle"><div class="dialog-header"><h2 id="filterTitle">Find your moment.</h2><button id="filterCloseBtn" class="icon-button" aria-label="Close filters"><svg aria-hidden="true"><use href="icons.svg#close"/></svg></button></div><p class="dialog-description">A little less to look through.</p><label class="form-field" for="availabilitySelect">Show<select id="availabilitySelect"><option value="covers">Videos with loaded covers</option><option value="pending">Not checked / retry needed</option><option value="unavailable">Unavailable / manually hidden</option><option value="all">All imported videos</option></select></label><div class="form-row"><label class="form-field" for="yearSelect">Year<select id="yearSelect"><option value="all">All years</option></select></label><label class="form-field" for="monthSelect">Month<select id="monthSelect"><option value="all">All months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label></div><div class="privacy-callout"><svg aria-hidden="true"><use href="icons.svg#info"/></svg><p>A failed cover can mean a temporary connection problem. We keep it for retry. Only a confirmed unavailable response is marked unavailable.</p></div><button class="button button-primary full-width" id="applyFiltersBtn">Show videos</button></dialog>
+
+  <dialog id="settingsDialog" class="dialog settings-dialog" aria-labelledby="settingsTitle"><div class="dialog-header"><h2 id="settingsTitle">Your library. Your space.</h2><button id="settingsCloseBtn" class="icon-button" aria-label="Close settings"><svg aria-hidden="true"><use href="icons.svg#close"/></svg></button></div><div class="setting-section"><svg aria-hidden="true"><use href="icons.svg#lock"/></svg><h3>Stored on this device</h3><p>Your import, cover cache, and preferences stay in this browser. Use the same browser on your Android phone to pick up where you left off.</p></div><div class="setting-section"><svg aria-hidden="true"><use href="icons.svg#image"/></svg><h3>About cover lookups</h3><p>Individual video links are sent to TikWM to retrieve covers and metadata. This third-party service can be slow or temporarily unavailable. Checks run in small batches and can be paused.</p><p>Loaded covers don’t guarantee TikTok will allow playback in your region or browser.</p></div><div class="setting-section"><h3>Start fresh</h3><p>Remove this browser’s imported library, cached covers, and preferences. Your TikTok account is unaffected.</p><button id="clearBtn" class="button button-danger"><svg aria-hidden="true"><use href="icons.svg#trash"/></svg>Clear this device’s library</button></div><p class="settings-credit">An independent tool. Not affiliated with TikTok or Scroll Back.</p></dialog>
+
+  <dialog id="videoDialog" class="dialog video-dialog" aria-labelledby="videoTitle"><button id="videoCloseBtn" class="icon-button video-close" aria-label="Close video"><svg aria-hidden="true"><use href="icons.svg#close"/></svg></button><div class="video-media"><img id="videoCover" alt="Selected video cover" referrerpolicy="no-referrer"><div id="videoPlayer"></div></div><div class="video-detail"><span class="eyebrow">BACK TO THE GOOD STUFF</span><h2 id="videoTitle">Your video</h2><p id="videoAuthor" class="video-author"></p><p id="videoDate" class="video-date"></p><div class="video-actions"><button id="playBtn" class="button button-primary"><svg aria-hidden="true"><use href="icons.svg#play"/></svg>Play here</button><a id="tiktokLink" class="button" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="icons.svg#tiktok"/></svg>Open in TikTok</a></div><p class="video-playback-note" id="playbackNote">If playback isn’t available here, open the video in TikTok.</p><button id="hideBtn" class="text-button muted-button"><svg aria-hidden="true"><use href="icons.svg#eye-off"/></svg>Hide this video</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><div class="noscript">Scrollback needs JavaScript to read your TikTok export and show your library. Enable JavaScript in your browser, then reload.</div></noscript>
+</body>
+</html>
