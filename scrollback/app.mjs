@@ -1,12 +1,15 @@
 import { parseTikTokExport } from './parser.mjs';
 import { resolveVideo, checkImage, videoURL, shareURL, playerErrorStatus, COVER_TTL, UNAVAILABLE_TTL } from './provider.mjs';
 import { loadArchive, saveArchive, clearArchive } from './storage.mjs';
+import { runQueue } from './queue.mjs';
 
 const $ = id => document.getElementById(id);
-const PAGE_SIZE = 24, BATCH_SIZE = 48;
+const PAGE_SIZE = 24;
+const batchLimit = () => $('batchSizeSelect').value === 'all' ? Infinity : Number($('batchSizeSelect').value) || 300;
+const parallelLimit = () => Number($('concurrencySelect').value) || 4;
 let videos = [], records = {}, imported = false, demo = false, collection = 'all', page = 1;
 let running = false, controller, epoch = 0, persistTimer, toastTimer, selectedId = '', storageWarning = false;
-let checked = 0, planned = 0, pauseReason = '', scanPromise = Promise.resolve(), preferences = {};
+let checked = 0, planned = 0, activeLoads = 0, pauseReason = '', scanPromise = Promise.resolve(), preferences = {}, renderTimer;
 const cardCache = new Map();
 const labels = { all: 'Your library', likes: 'Liked videos', favorites: 'Favorites' };
 const dateOf = v => (collection === 'likes' ? v.likedAt : collection === 'favorites' ? v.favoritedAt : v.savedAt) || '';
@@ -19,12 +22,14 @@ const make = (tag, className, text) => { const el = document.createElement(tag);
 function icon(name) { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', 'icons.svg#' + name); svg.append(use); return svg; }
 function announce(message) { $('toast').hidden = false; $('toast').textContent = message; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').classList.remove('show'); $('toast').hidden = true; }, 6500); }
 function localFailure() { if (!storageWarning) { storageWarning = true; announce('Browser storage is unavailable. Keep this tab open; you may need to import again next time.'); } }
-function snapshot() { return { version: 1, videos, records, imported, preferences: { collection, sort: $('sortSelect').value, year: $('yearSelect').value, month: $('monthSelect').value, availability: $('availabilitySelect').value } }; }
+function snapshot() { return { version: 1, videos, records, imported, preferences: { collection, sort: $('sortSelect').value, year: $('yearSelect').value, month: $('monthSelect').value, availability: $('availabilitySelect').value, batchSize: $('batchSizeSelect').value, concurrency: $('concurrencySelect').value } }; }
 function persist() {
-  if (demo) return;
-  clearTimeout(persistTimer);
-  persistTimer = setTimeout(() => saveArchive(snapshot()).catch(localFailure), 1100);
+  if (demo || persistTimer) return;
+  // A throttle saves progress during continuous parallel completions. A debounce
+  // could postpone every save until a large batch had completely finished.
+  persistTimer = setTimeout(() => { persistTimer = null; saveArchive(snapshot()).catch(localFailure); }, 1100);
 }
+function scheduleRender() { if (!renderTimer) renderTimer = setTimeout(() => { renderTimer = null; render(); }, 100); }
 function recordFor(id) { return records[id] || { status: 'pending' }; }
 function scopeVideos() {
   const search = $('searchInput').value.trim().toLocaleLowerCase();
@@ -116,13 +121,16 @@ function render() {
   $('pageLabel').textContent = `Page ${page} of ${totalPages}`;
   $('pagePrev').disabled = page === 1; $('pageNext').disabled = page >= totalPages;
   $('scanBtn').disabled = running || !scope.some(v => recordFor(v.id).status === 'pending');
-  $('scanBtn').textContent = 'Load next 48 covers'; $('pauseBtn').hidden = !running;
+  $('scanBtn').textContent = batchLimit() === Infinity ? 'Load all remaining covers' : `Load next ${batchLimit()} covers`;
+  $('scanBtn').hidden = running;
+  $('pauseBtn').hidden = !running;
+  $('batchSizeSelect').disabled = running; $('concurrencySelect').disabled = running;
   $('retryBtn').disabled = running || !scope.some(v => ['retry', 'no-cover', 'unavailable'].includes(recordFor(v.id).status));
   $('scanProgress').max = Math.max(1, planned); $('scanProgress').value = checked;
   $('scanProgress').hidden = !running;
   const counts = scope.reduce((a, v) => { const status = recordFor(v.id).status; a[status] = (a[status] || 0) + 1; return a; }, {});
   const report = `${counts.ready || 0} covers · ${(counts.unavailable || 0) + (counts.hidden || 0)} hidden · ${(counts.retry || 0) + (counts['no-cover'] || 0)} retry · ${counts.pending || 0} unchecked`;
-  $('scanStatus').textContent = running ? `${checked}/${planned} checked. ${report}` : (pauseReason ? pauseReason + ' ' : '') + report;
+  $('scanStatus').textContent = running ? `${checked}/${planned} checked · ${activeLoads} loading in parallel. ${report}` : (pauseReason ? pauseReason + ' ' : '') + report;
   const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   if (items.length) {
     const nodes = items.map(card);
@@ -137,49 +145,52 @@ function render() {
   }
 }
 function stopScan(message = 'Paused. You can continue whenever you like.') {
-  epoch++; controller?.abort(); controller = null; running = false; pauseReason = message;
+  epoch++; controller?.abort(); controller = null; running = false; activeLoads = 0; pauseReason = message;
   render(); persist();
 }
-const wait = (ms, signal) => new Promise((resolve, reject) => {
-  const timer = setTimeout(done, ms);
-  function done() { signal.removeEventListener('abort', abort); resolve(); }
-  function abort() { clearTimeout(timer); signal.removeEventListener('abort', abort); reject(new DOMException('Aborted', 'AbortError')); }
-  signal.addEventListener('abort', abort, { once: true }); if (signal.aborted) abort();
-});
 async function scan(retry = false) {
   if (running) return;
   if (!navigator.onLine) { announce('You are offline. Your saved library is still here; reconnect to load covers.'); return; }
-  const batch = scopeVideos().filter(v => retry ? ['retry', 'no-cover', 'unavailable'].includes(recordFor(v.id).status) : recordFor(v.id).status === 'pending').slice(0, BATCH_SIZE);
+  const batch = scopeVideos().filter(v => retry ? ['retry', 'no-cover', 'unavailable'].includes(recordFor(v.id).status) : recordFor(v.id).status === 'pending').slice(0, batchLimit());
   if (!batch.length) return;
-  const token = ++epoch, abort = new AbortController(); controller = abort; running = true; checked = 0; planned = batch.length; pauseReason = '';
+  const token = ++epoch, abort = new AbortController(); controller = abort; running = true; checked = 0; planned = batch.length; activeLoads = 0; pauseReason = '';
   let failures = 0;
   render();
   scanPromise = (async () => {
-    for (const v of batch) {
-      if (epoch !== token || abort.signal.aborted) break;
-      const start = Date.now();
-      try {
-        let info = await resolveVideo(v.id, { signal: abort.signal });
+    await runQueue(batch, {
+      concurrency: parallelLimit(), signal: abort.signal,
+      work: async (v, signal) => {
+        let info = await resolveVideo(v.id, { signal });
         if (info.status === 'resolved') {
-          const loaded = await checkImage(info.cover, { signal: abort.signal });
+          const loaded = await checkImage(info.cover, { signal });
           info = { ...info, status: loaded ? 'ready' : 'no-cover', reason: loaded ? '' : 'The cover image could not load. This does not mean the video was deleted.' };
         }
-        if (epoch !== token) break;
-        records[v.id] = { ...records[v.id], ...info }; failures = 0;
-      } catch (error) {
-        if (epoch !== token || abort.signal.aborted) break;
-        records[v.id] = { ...records[v.id], status: 'retry', checkedAt: Date.now(), reason: 'The cover service could not be reached. Try again later.' };
+        return info;
+      },
+      onResult: (info, v) => {
+        if (epoch !== token) return;
+        const previous = recordFor(v.id);
+        records[v.id] = previous.status === 'hidden' ? { ...previous, ...info, status: 'hidden', previousStatus: info.status } : { ...previous, ...info };
+        failures = 0; cardCache.delete(v.id); persist();
+      },
+      onError: (error, v) => {
+        if (epoch !== token) return;
+        const previous = recordFor(v.id);
+        records[v.id] = { ...previous, status: previous.status === 'hidden' ? 'hidden' : 'retry', checkedAt: Date.now(), reason: 'The cover service could not be reached. Try again later.' };
+        cardCache.delete(v.id); persist();
         failures = error.lookupMiss ? 0 : failures + 1;
         if (error.rateLimited || failures >= 3) {
-          pauseReason = 'Cover service is busy or blocked. Wait a minute, then tap Retry failed.';
-          checked++; break;
+          pauseReason = 'Cover service is busy. Wait a minute, then retry. You can lower Parallel loads in Settings.';
+          return 'pause';
         }
+      },
+      onProgress: progress => {
+        if (epoch !== token) return;
+        checked = progress.completed; activeLoads = progress.active; scheduleRender();
       }
-      checked++; cardCache.delete(v.id); render(); persist();
-      try { await wait(Math.max(0, 1300 - (Date.now() - start)), abort.signal); } catch { break; }
-    }
+    });
     if (epoch === token) {
-      running = false; controller = null;
+      running = false; controller = null; activeLoads = 0;
       if (!pauseReason) pauseReason = `Batch finished. Checked ${checked} videos.`;
       render(); persist();
     }
@@ -259,7 +270,7 @@ function expireRecords() {
   }
 }
 async function exploreDemo() {
-  stopScan(''); await scanPromise; clearTimeout(persistTimer);
+  stopScan(''); await scanPromise; clearTimeout(persistTimer); persistTimer = null;
   demo = true; imported = true; records = {}; collection = 'all'; page = 1; cardCache.clear();
   const sampleIds = ['6718335390845095173', '6978560858499427589'];
   videos = sampleIds.map((id, i) => ({ id, url: videoURL(id), sources: i ? ['likes'] : ['likes', 'favorites'], likedAt: `2026-01-0${i + 1}T12:00:00`, favoritedAt: i ? null : '2026-01-01T12:00:00', savedAt: `2026-01-0${i + 1}T12:00:00` }));
@@ -271,7 +282,7 @@ async function clearLocal() {
     $('clearBtn').dataset.confirm = 'yes'; $('clearBtn').textContent = 'Confirm: clear local library';
     setTimeout(() => { delete $('clearBtn').dataset.confirm; $('clearBtn').textContent = 'Clear local library'; }, 6000); return;
   }
-  stopScan(''); await scanPromise; clearTimeout(persistTimer);
+  stopScan(''); await scanPromise; clearTimeout(persistTimer); persistTimer = null;
   try { await clearArchive(); } catch { announce('Could not clear browser storage. Try again before closing this tab.'); return; }
   demo = false; imported = false; videos = []; records = {}; cardCache.clear(); checked = planned = 0; pauseReason = ''; collection = 'all';
   $('clearBtn').textContent = 'Clear local library'; delete $('clearBtn').dataset.confirm; $('settingsDialog').close(); years(); render(); announce('Local library cleared from this browser.');
@@ -291,6 +302,7 @@ $('settingsBtnMobile').onclick = () => showDialog('settingsDialog');
 $('applyFiltersBtn').onclick = () => $('filterDialog').close();
 document.querySelectorAll('[data-collection]').forEach(button => button.onclick = () => setCollection(button.dataset.collection));
 for (const id of ['sortSelect', 'yearSelect', 'monthSelect', 'availabilitySelect']) $(id).onchange = () => { page = 1; render(); persist(); };
+for (const id of ['batchSizeSelect', 'concurrencySelect']) $(id).onchange = () => { render(); persist(); };
 let searchTimer; $('searchInput').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { page = 1; render(); }, 130); };
 $('pagePrev').onclick = () => { page--; render(); $('libraryTitle').scrollIntoView({ block: 'start' }); };
 $('pageNext').onclick = () => { page++; render(); $('libraryTitle').scrollIntoView({ block: 'start' }); };
@@ -306,7 +318,7 @@ const exitDemo = make('button', 'button full-width', 'Exit demo');
 exitDemo.hidden = true;
 $('settingsDialog').append(exitDemo);
 exitDemo.onclick = async () => {
-  stopScan(''); await scanPromise; clearTimeout(persistTimer);
+  stopScan(''); await scanPromise; clearTimeout(persistTimer); persistTimer = null;
   const saved = await loadArchive().catch(() => null);
   demo = false; videos = saved?.videos || []; records = saved?.records || {}; imported = !!saved?.imported;
   cardCache.clear(); collection = 'all'; page = 1; pauseReason = ''; checked = planned = 0;
@@ -323,7 +335,7 @@ try {
     videos = saved.videos; records = saved.records || {}; imported = !!saved.imported; preferences = saved.preferences || {};
     collection = ['all', 'likes', 'favorites'].includes(preferences.collection) ? preferences.collection : 'all';
     expireRecords(); years();
-    for (const [id, key] of [['sortSelect', 'sort'], ['yearSelect', 'year'], ['monthSelect', 'month'], ['availabilitySelect', 'availability']]) if ([...$(id).options].some(option => option.value === preferences[key])) $(id).value = preferences[key];
+    for (const [id, key] of [['sortSelect', 'sort'], ['yearSelect', 'year'], ['monthSelect', 'month'], ['availabilitySelect', 'availability'], ['batchSizeSelect', 'batchSize'], ['concurrencySelect', 'concurrency']]) if ([...$(id).options].some(option => option.value === preferences[key])) $(id).value = preferences[key];
   }
 } catch { localFailure(); }
 years(); render();

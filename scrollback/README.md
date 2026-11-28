@@ -5,7 +5,7 @@ https://apirak09.github.io/scrollback/ and choose **Import TikTok data**.
 
 The original JSON is read locally. Only normalized video records are saved in
 IndexedDB on that browser. No export or personal history is bundled in this
-repository. Importing starts a batch of up to 48 cover lookups; the import dialog
+repository. Importing starts a batch of up to 300 cover lookups by default; the import dialog
 explains that individual video links go to the third-party TikWM service. There
 is no account, paid tier, analytics, or server to configure.
 
@@ -21,9 +21,15 @@ is no account, paid tier, analytics, or server to configure.
 - Temporary network/CORS/rate-limit failures are retryable, never proof of
   deletion. Generic provider parsing errors are also retryable. Only explicit
   unavailable messages or TikTok player's INVALID_VIDEO error mark unavailable.
-- Requests are sequential and spaced at least 1.3 seconds apart. Three transport
-  failures or a rate-limit response pause a batch. Pause is immediate; scanning
-  also pauses when the page goes into the background.
+- Four cover loads run in parallel by default, including metadata and image
+  validation. Settings offers 2, 4, or 6 simultaneous loads. The batch selector
+  offers 100, 300 (default), 500, or all remaining videos in the selected view.
+  Three consecutive transport failures or a rate-limit response stop new requests
+  while preserving successful requests already in flight. Manual pause cancels
+  active requests immediately; scanning also pauses in the background. Temporary
+  failures stay retryable, and unstarted videos remain pending for the next batch.
+- Results appear as each cover finishes. UI updates are grouped and local progress
+  is saved periodically during a continuous batch, rather than only at its end.
 - Covers are checked before entering the gallery, cached for six hours, and
   rechecked after expiry. A cached cover that fails is removed and can be retried.
   Unavailable results expire after a day; manual hiding lasts until restored.
@@ -44,7 +50,7 @@ http://localhost:4174/scrollback/. ES modules require HTTP rather than file://.
 Run tests from this directory with:
 
 ```sh
-node --test tests/parser.test.mjs tests/provider.test.mjs
+node --test tests/parser.test.mjs tests/provider.test.mjs tests/loader.test.mjs
 ```
 
 Tests contain synthetic fixtures only. The public demo uses official TikTok
