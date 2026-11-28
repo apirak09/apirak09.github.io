@@ -1,7 +1,7 @@
 import { parseTikTokExport } from './parser.mjs';
-import { resolveVideo, checkImage, videoURL, shareURL, playerErrorStatus, COVER_TTL, UNAVAILABLE_TTL } from './provider.mjs';
+import { resolveVideo, checkImage, videoURL, shareURL, playerErrorStatus, COVER_TTL, UNAVAILABLE_TTL } from './provider.mjs?v=backoff-2';
 import { loadArchive, saveArchive, clearArchive } from './storage.mjs';
-import { runQueue } from './queue.mjs';
+import { runQueue } from './queue.mjs?v=backoff-2';
 
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 24;
@@ -10,6 +10,7 @@ const parallelLimit = () => Number($('concurrencySelect').value) || 4;
 let videos = [], records = {}, imported = false, demo = false, collection = 'all', page = 1;
 let running = false, controller, epoch = 0, persistTimer, toastTimer, selectedId = '', storageWarning = false;
 let checked = 0, planned = 0, activeLoads = 0, pauseReason = '', scanPromise = Promise.resolve(), preferences = {}, renderTimer;
+let waitUntil = 0, waitReason = '', cooldownTimer, serviceIntervalMs = 1500;
 const cardCache = new Map();
 const labels = { all: 'Your library', likes: 'Liked videos', favorites: 'Favorites' };
 const dateOf = v => (collection === 'likes' ? v.likedAt : collection === 'favorites' ? v.favoritedAt : v.savedAt) || '';
@@ -22,7 +23,7 @@ const make = (tag, className, text) => { const el = document.createElement(tag);
 function icon(name) { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', 'icons.svg#' + name); svg.append(use); return svg; }
 function announce(message) { $('toast').hidden = false; $('toast').textContent = message; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').classList.remove('show'); $('toast').hidden = true; }, 6500); }
 function localFailure() { if (!storageWarning) { storageWarning = true; announce('Browser storage is unavailable. Keep this tab open; you may need to import again next time.'); } }
-function snapshot() { return { version: 1, videos, records, imported, preferences: { collection, sort: $('sortSelect').value, year: $('yearSelect').value, month: $('monthSelect').value, availability: $('availabilitySelect').value, batchSize: $('batchSizeSelect').value, concurrency: $('concurrencySelect').value } }; }
+function snapshot() { return { version: 1, videos, records, imported, backoff: waitUntil > Date.now() ? { until: waitUntil, reason: waitReason, intervalMs: serviceIntervalMs } : null, preferences: { collection, sort: $('sortSelect').value, year: $('yearSelect').value, month: $('monthSelect').value, availability: $('availabilitySelect').value, batchSize: $('batchSizeSelect').value, concurrency: $('concurrencySelect').value } }; }
 function persist() {
   if (demo || persistTimer) return;
   // A throttle saves progress during continuous parallel completions. A debounce
@@ -120,7 +121,7 @@ function render() {
   document.querySelector('.cover-label').textContent = $('availabilitySelect').value === 'covers' ? 'Loaded covers only' : 'All checks are kept for retry';
   $('pageLabel').textContent = `Page ${page} of ${totalPages}`;
   $('pagePrev').disabled = page === 1; $('pageNext').disabled = page >= totalPages;
-  $('scanBtn').disabled = running || !scope.some(v => recordFor(v.id).status === 'pending');
+  $('scanBtn').disabled = running || !scope.some(v => { const r = recordFor(v.id); return r.status === 'pending' || (r.status === 'retry' && r.errorKind !== 'lookup-miss' && (!r.nextRetryAt || r.nextRetryAt <= Date.now())); });
   $('scanBtn').textContent = batchLimit() === Infinity ? 'Load all remaining covers' : `Load next ${batchLimit()} covers`;
   $('scanBtn').hidden = running;
   $('pauseBtn').hidden = !running;
@@ -130,7 +131,9 @@ function render() {
   $('scanProgress').hidden = !running;
   const counts = scope.reduce((a, v) => { const status = recordFor(v.id).status; a[status] = (a[status] || 0) + 1; return a; }, {});
   const report = `${counts.ready || 0} covers · ${(counts.unavailable || 0) + (counts.hidden || 0)} hidden · ${(counts.retry || 0) + (counts['no-cover'] || 0)} retry · ${counts.pending || 0} unchecked`;
-  $('scanStatus').textContent = running ? `${checked}/${planned} checked · ${activeLoads} loading in parallel. ${report}` : (pauseReason ? pauseReason + ' ' : '') + report;
+  const remainingSeconds = Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000));
+  const cooldown = remainingSeconds ? `${waitReason || 'Waiting for the cover service'}. Retrying automatically in ${remainingSeconds}s. ` : '';
+  $('scanStatus').textContent = running ? `${cooldown}${checked}/${planned} checked · ${activeLoads} loading in parallel. ${report}` : (pauseReason ? pauseReason + ' ' : '') + report;
   const items = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   if (items.length) {
     const nodes = items.map(card);
@@ -146,19 +149,28 @@ function render() {
 }
 function stopScan(message = 'Paused. You can continue whenever you like.') {
   epoch++; controller?.abort(); controller = null; running = false; activeLoads = 0; pauseReason = message;
+  clearInterval(cooldownTimer); cooldownTimer = null;
   render(); persist();
 }
 async function scan(retry = false) {
   if (running) return;
   if (!navigator.onLine) { announce('You are offline. Your saved library is still here; reconnect to load covers.'); return; }
-  const batch = scopeVideos().filter(v => retry ? ['retry', 'no-cover', 'unavailable'].includes(recordFor(v.id).status) : recordFor(v.id).status === 'pending').slice(0, batchLimit());
+  const scope = scopeVideos();
+  const pending = scope.filter(v => recordFor(v.id).status === 'pending');
+  const recoverable = scope.filter(v => { const r = recordFor(v.id); return r.status === 'retry' && r.errorKind !== 'lookup-miss' && (!r.nextRetryAt || r.nextRetryAt <= Date.now()); });
+  // Recover earlier service failures, but keep an ambiguous missing video from
+  // repeatedly using every slot in later batches.
+  const batch = (retry ? scope.filter(v => ['retry', 'no-cover', 'unavailable'].includes(recordFor(v.id).status)) : [...recoverable.slice(0, 50), ...pending]).slice(0, batchLimit());
   if (!batch.length) return;
   const token = ++epoch, abort = new AbortController(); controller = abort; running = true; checked = 0; planned = batch.length; activeLoads = 0; pauseReason = '';
   let failures = 0;
+  clearInterval(cooldownTimer);
+  cooldownTimer = setInterval(() => { if (epoch === token && waitUntil > Date.now()) scheduleRender(); }, 1000);
   render();
   scanPromise = (async () => {
     await runQueue(batch, {
       concurrency: parallelLimit(), signal: abort.signal,
+      startIntervalMs: serviceIntervalMs, notBefore: waitUntil, maxAttempts: 4,
       work: async (v, signal) => {
         let info = await resolveVideo(v.id, { signal });
         if (info.status === 'resolved') {
@@ -170,19 +182,39 @@ async function scan(retry = false) {
       onResult: (info, v) => {
         if (epoch !== token) return;
         const previous = recordFor(v.id);
-        records[v.id] = previous.status === 'hidden' ? { ...previous, ...info, status: 'hidden', previousStatus: info.status } : { ...previous, ...info };
+        const resolved = { ...previous, ...info, errorKind: null, errorStatus: null, nextRetryAt: 0 };
+        records[v.id] = previous.status === 'hidden' ? { ...resolved, status: 'hidden', previousStatus: info.status } : resolved;
         failures = 0; cardCache.delete(v.id); persist();
       },
-      onError: (error, v) => {
+      onError: (error, v, attempt) => {
         if (epoch !== token) return;
         const previous = recordFor(v.id);
-        records[v.id] = { ...previous, status: previous.status === 'hidden' ? 'hidden' : 'retry', checkedAt: Date.now(), reason: 'The cover service could not be reached. Try again later.' };
+        const canRetry = !error.lookupMiss && attempt.canRetry;
+        records[v.id] = { ...previous, status: previous.status === 'hidden' ? 'hidden' : canRetry ? 'pending' : 'retry', checkedAt: Date.now(), nextRetryAt: canRetry ? 0 : Date.now() + (error.lookupMiss ? 86400000 : 900000), errorKind: error.kind || 'network', errorStatus: error.httpStatus || null, reason: String(error.message || 'Cover lookup failed.').slice(0, 200) };
         cardCache.delete(v.id); persist();
         failures = error.lookupMiss ? 0 : failures + 1;
-        if (error.rateLimited || failures >= 3) {
-          pauseReason = 'Cover service is busy. Wait a minute, then retry. You can lower Parallel loads in Settings.';
+        // Ambiguous per-video lookup misses do not establish a service outage.
+        if (error.lookupMiss) return;
+        if (failures >= 8) {
+          records[v.id].status = previous.status === 'hidden' ? 'hidden' : 'retry';
+          records[v.id].nextRetryAt = Date.now() + 900000;
+          pauseReason = 'Cover requests are still failing after repeated automatic attempts. Progress saved; try again later.';
           return 'pause';
         }
+        const serviceLimit = error.rateLimited || error.kind === 'blocked';
+        const exponent = Math.min(3, Math.max(attempt.attempt - 1, Math.floor((failures - 1) / 4)));
+        return {
+          retry: canRetry,
+          cooldownMs: Math.max(Number(error.retryAfterMs) || 0, Math.min(60000, (serviceLimit ? 15000 : 3000) * 2 ** exponent)),
+          intervalMs: serviceLimit ? Math.min(6000, Math.max(3000, serviceIntervalMs * 1.5)) : serviceIntervalMs,
+          kind: error.kind || (error.rateLimited ? 'rate-limit' : 'network')
+        };
+      },
+      onCooldown: state => {
+        if (epoch !== token) return;
+        waitUntil = state.until; serviceIntervalMs = state.intervalMs;
+        waitReason = state.kind === 'rate-limit' ? 'Cover service asked us to slow down' : state.kind === 'blocked' ? 'Cover service refused a request' : 'Temporary connection problem';
+        scheduleRender(); persist();
       },
       onProgress: progress => {
         if (epoch !== token) return;
@@ -191,6 +223,7 @@ async function scan(retry = false) {
     });
     if (epoch === token) {
       running = false; controller = null; activeLoads = 0;
+      clearInterval(cooldownTimer); cooldownTimer = null;
       if (!pauseReason) pauseReason = `Batch finished. Checked ${checked} videos.`;
       render(); persist();
     }
@@ -333,6 +366,10 @@ try {
   const saved = await loadArchive();
   if (saved?.version === 1 && Array.isArray(saved.videos) && saved.videos.every(v => /^\d{15,25}$/.test(v.id) && Array.isArray(v.sources))) {
     videos = saved.videos; records = saved.records || {}; imported = !!saved.imported; preferences = saved.preferences || {};
+    if (saved.backoff?.until > Date.now() && saved.backoff.until < Date.now() + 300000) {
+      waitUntil = saved.backoff.until; waitReason = String(saved.backoff.reason || 'Waiting for the cover service');
+      serviceIntervalMs = Math.max(1500, Math.min(6000, Number(saved.backoff.intervalMs) || 1500));
+    }
     collection = ['all', 'likes', 'favorites'].includes(preferences.collection) ? preferences.collection : 'all';
     expireRecords(); years();
     for (const [id, key] of [['sortSelect', 'sort'], ['yearSelect', 'year'], ['monthSelect', 'month'], ['availabilitySelect', 'availability'], ['batchSizeSelect', 'batchSize'], ['concurrencySelect', 'concurrency']]) if ([...$(id).options].some(option => option.value === preferences[key])) $(id).value = preferences[key];

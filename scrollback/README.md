@@ -21,13 +21,25 @@ is no account, paid tier, analytics, or server to configure.
 - Temporary network/CORS/rate-limit failures are retryable, never proof of
   deletion. Generic provider parsing errors are also retryable. Only explicit
   unavailable messages or TikTok player's INVALID_VIDEO error mark unavailable.
-- Four cover loads run in parallel by default, including metadata and image
-  validation. Settings offers 2, 4, or 6 simultaneous loads. The batch selector
-  offers 100, 300 (default), 500, or all remaining videos in the selected view.
-  Three consecutive transport failures or a rate-limit response stop new requests
-  while preserving successful requests already in flight. Manual pause cancels
-  active requests immediately; scanning also pauses in the background. Temporary
-  failures stay retryable, and unstarted videos remain pending for the next batch.
+- Four cover loads can remain in flight by default, including metadata and image
+  validation. Request starts share a 1.5-second minimum interval, including retries,
+  to avoid simultaneous bursts. Settings offers 2, 4, or 6 loads. This interval is
+  conservative client pacing, not a verified allowance from the free provider.
+  The batch selector offers 100, 300 (default), 500, or all remaining videos.
+- Temporary failures retry automatically, with up to four total attempts per video.
+  All workers share a cooldown: rate-limit or blocked responses initially wait at
+  least 15 seconds, while connection failures initially wait three seconds. Delays
+  grow on repeated failures; readable Retry-After headers are honored up to five
+  minutes. Rate/blocked responses also slow later request starts. The status shows
+  an automatic retry countdown, while successful in-flight covers are kept.
+- URL parsing failures concern individual videos, stay retryable, and never prove
+  deletion or an outage. Existing service-failure records can recover in a later
+  batch. Exhausted transient failures wait 15 minutes before automatic requeue;
+  the explicit Retry button can request them sooner while respecting service cooldown.
+- Eight consecutive infrastructure failures stop an extended outage with an honest
+  message and saved progress. Manual pause immediately cancels work and countdown
+  waits; scan also pauses in the background. Resuming respects an existing provider
+  cooldown. Active cooldowns survive page refreshes. No endless background retries.
 - Results appear as each cover finishes. UI updates are grouped and local progress
   is saved periodically during a continuous batch, rather than only at its end.
 - Covers are checked before entering the gallery, cached for six hours, and
@@ -50,7 +62,7 @@ http://localhost:4174/scrollback/. ES modules require HTTP rather than file://.
 Run tests from this directory with:
 
 ```sh
-node --test tests/parser.test.mjs tests/provider.test.mjs tests/loader.test.mjs
+node --test tests/parser.test.mjs tests/provider.test.mjs tests/loader.test.mjs tests/backoff.test.mjs
 ```
 
 Tests contain synthetic fixtures only. The public demo uses official TikTok

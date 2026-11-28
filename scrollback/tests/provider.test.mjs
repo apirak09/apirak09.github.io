@@ -74,7 +74,8 @@ test('HTTP and connection failures reject without declaring unavailable', async 
   for (const status of [403,429,500,503]) {
     await assert.rejects(resolveVideo(ID,{fetcher:async()=>({ok:false,status})}),error => {
       assert.match(error.message,new RegExp(String(status)));
-      assert.equal(error.rateLimited,[403,429].includes(status));
+      assert.equal(error.rateLimited,status === 429);
+      assert.equal(error.kind,status === 429 ? 'rate-limit' : status === 403 ? 'blocked' : 'service');
       return true;
     });
   }
@@ -119,4 +120,148 @@ test('cover validation requires a real-sized loaded image and handles failure/ca
     const controller=new AbortController(); controller.abort();
     await assert.rejects(checkImage(COVER,{signal:controller.signal}),{name:'AbortError'});
   } finally { globalThis.Image=previousImage; }
+});
+
+// Retry scheduling and cancellation classification use synthetic responses.
+const response = (status, json = {}, retryAfter) => ({
+  status, ok: status >= 200 && status < 300,
+  headers: new Headers(retryAfter === undefined ? {} : { 'Retry-After': retryAfter }),
+  async json() { return json; }
+});
+const rejection = async promise => {
+  try { await promise; assert.fail('Expected rejection'); }
+  catch (error) { if (error.code === 'ERR_ASSERTION') throw error; return error; }
+};
+
+test('clear rate-limit messages classify without matching unrelated words', () => {
+  for (const message of ['Rate limit exceeded', 'Rate-limited', 'Too many requests', 'Requests are too frequent', 'Request frequency is too high', 'Free API limit reached']) {
+    assert.throws(() => interpretTikwm({ code: -1, msg: message }, ID), error => error.kind === 'rate-limit' && error.rateLimited === true && error.lookupMiss === false, message);
+  }
+  for (const message of ['Could not generate a cover', 'Video duration limit exceeded', 'An unrelated error occurred', 'A frequently asked question', 'Please calibrate the service']) {
+    assert.throws(() => interpretTikwm({ code: -1, msg: message }, ID), error => error.kind === 'service' && error.rateLimited === false, message);
+  }
+});
+
+test('generic URL parsing failures are retryable per-video misses', () => {
+  for (const message of ['Url parsing is failed! Please check url.', 'Could not parse this video URL', 'Unable to resolve this link', 'No video data found']) {
+    assert.throws(() => interpretTikwm({ code: -1, msg: message }, ID), error => error.kind === 'lookup-miss' && error.lookupMiss === true && error.retryable === true && error.rateLimited === false);
+  }
+});
+
+test('confirmed unavailable and successful metadata retain their behavior', () => {
+  assert.equal(interpretTikwm({ code: -1, msg: 'This video is private' }, ID, 123).status, 'unavailable');
+  assert.equal(interpretTikwm({ code: 0, data: { aweme_id: ID, cover: 'https://p16.tiktokcdn.com/cover.jpg', title: 'A video' } }, ID, 123).status, 'resolved');
+  assert.equal(interpretTikwm({ code: 0, data: { aweme_id: ID } }, ID).status, 'no-cover');
+  assert.equal(safeImageURL('https://attacker.example/image.jpg'), '');
+  assert.equal(safeImageURL('javascript:alert(1)'), '');
+});
+
+test('HTTP 429 is rate-limited and retains Retry-After seconds', async () => {
+  const error = await rejection(resolveVideo(ID, { fetcher: async () => response(429, {}, '45') }));
+  assert.equal(error.httpStatus, 429);
+  assert.equal(error.kind, 'rate-limit');
+  assert.equal(error.rateLimited, true);
+  assert.equal(error.retryAfterMs, 45000);
+});
+
+test('HTTP 403 is blocked without asserting a proven rate limit', async () => {
+  const error = await rejection(resolveVideo(ID, { fetcher: async () => response(403, {}, '12') }));
+  assert.equal(error.httpStatus, 403);
+  assert.equal(error.kind, 'blocked');
+  assert.equal(error.rateLimited, false);
+  assert.equal(error.retryAfterMs, 12000);
+});
+
+test('HTTP 5xx remains retryable service failure', async () => {
+  const error = await rejection(resolveVideo(ID, { fetcher: async () => response(503, {}, '9999') }));
+  assert.equal(error.kind, 'service');
+  assert.equal(error.httpStatus, 503);
+  assert.equal(error.retryable, true);
+  assert.equal(error.rateLimited, false);
+  assert.equal(error.retryAfterMs, 300000);
+});
+
+test('Retry-After HTTP dates retain a bounded future delay', async () => {
+  const header = new Date(Date.now() + 65000).toUTCString();
+  const before = Date.now();
+  const error = await rejection(resolveVideo(ID, { fetcher: async () => response(429, {}, header) }));
+  assert.ok(error.retryAfterMs <= Date.parse(header) - before);
+  assert.ok(error.retryAfterMs >= 63000);
+});
+
+test('invalid, expired, missing and excessive Retry-After values are safe', async () => {
+  for (const [header, expected] of [['nonsense', 0], ['-2', 0], ['Wed, 01 Jan 2020 00:00:00 GMT', 0], [undefined, 0], ['1.5', 1500], ['999999', 300000]]) {
+    const error = await rejection(resolveVideo(ID, { fetcher: async () => response(429, {}, header) }));
+    assert.equal(error.retryAfterMs, expected, String(header));
+  }
+});
+
+test('provider JSON errors retain response status, Retry-After and safe messages', async () => {
+  const message = `URL parsing failed for https://www.tiktok.com/@_/video/${ID}\n${ID} ${'x'.repeat(300)}`;
+  const error = await rejection(resolveVideo(ID, { fetcher: async () => response(200, { code: -1, msg: message }, '9') }));
+  assert.equal(error.httpStatus, 200);
+  assert.equal(error.kind, 'lookup-miss');
+  assert.equal(error.retryAfterMs, 9000);
+  assert.ok(error.message.length <= 200);
+  assert.equal(error.message.includes(ID), false);
+  assert.equal(error.message.includes('https://'), false);
+  assert.equal(/[\r\n]/.test(error.message), false);
+});
+
+test('fetch failures are network failures and unreadable JSON is a service failure', async () => {
+  const network = await rejection(resolveVideo(ID, { fetcher: async () => { throw new TypeError(`Failed to fetch ${ID}`); } }));
+  assert.equal(network.kind, 'network');
+  assert.equal(network.rateLimited, false);
+  assert.equal(network.message.includes(ID), false);
+  assert.equal(network.httpStatus, undefined);
+  const unreadable = await rejection(resolveVideo(ID, { fetcher: async () => ({ ...response(200), async json() { throw new SyntaxError('bad JSON'); } }) }));
+  assert.equal(unreadable.kind, 'service');
+  assert.equal(unreadable.httpStatus, 200);
+});
+
+test('already cancelled caller does not issue a request', async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let calls = 0;
+  const error = await rejection(resolveVideo(ID, { signal: controller.signal, fetcher: async () => { calls++; return response(200); } }));
+  assert.equal(calls, 0);
+  assert.equal(error.kind, 'cancelled');
+  assert.equal(error.cancelled, true);
+  assert.equal(error.timeout, false);
+  assert.equal(error.retryable, false);
+});
+
+const abortingFetcher = async (_url, { signal }) => new Promise((_resolve, reject) => {
+  signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+});
+
+test('owned 12-second deadline is a timeout rather than a user cancellation', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const pending = rejection(resolveVideo(ID, { fetcher: abortingFetcher }));
+  t.mock.timers.tick(12000);
+  const error = await pending;
+  assert.equal(error.kind, 'timeout');
+  assert.equal(error.timeout, true);
+  assert.equal(error.cancelled, false);
+  assert.equal(error.rateLimited, false);
+});
+
+test('caller abort remains cancellation even when deadline also expires', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const controller = new AbortController();
+  const pending = rejection(resolveVideo(ID, { signal: controller.signal, fetcher: abortingFetcher }));
+  t.mock.timers.tick(12000);
+  controller.abort();
+  const error = await pending;
+  assert.equal(error.kind, 'cancelled');
+  assert.equal(error.timeout, false);
+});
+
+test('late success after an ignored caller abort is still cancelled', async () => {
+  const controller = new AbortController();
+  const error = await rejection(resolveVideo(ID, { signal: controller.signal, fetcher: async () => {
+    controller.abort();
+    return response(200, { code: 0, data: { cover: 'https://www.tikwm.com/cover.jpg' } });
+  } }));
+  assert.equal(error.kind, 'cancelled');
 });

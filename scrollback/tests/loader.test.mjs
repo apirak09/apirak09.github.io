@@ -124,6 +124,7 @@ test('a signal aborted before starting makes no requests or callbacks', async()=
 test('actual app scan defaults to 300 tasks and four overlapping cover lookups', async()=>{
   const h=await createScanHarness({count:420}),run=h.start();await flushApp();
   assert.equal(h.state().planned,300);
+  await h.prime(run);
   assert.equal(h.calls.length,4);
   await h.finish(run);
   const state=h.state();
@@ -136,15 +137,18 @@ test('actual app scan defaults to 300 tasks and four overlapping cover lookups',
 
 test('actual app batch all and concurrency six controls reach every requested entry', async()=>{
   const h=await createScanHarness({count:123,batch:'all',concurrency:'6'}),run=h.start();await flushApp();
+  await h.prime(run);
   assert.equal(h.state().planned,123);assert.equal(h.calls.length,6);
   await h.finish(run);assert.equal(h.state().checked,123);assert.equal(h.maxInFlight,6);
 });
 
 test('actual app keeps metadata+image validation in the same worker slot', async()=>{
   const h=await createScanHarness({count:8,deferImages:true}),run=h.start();await flushApp();
+  await h.prime(run);
   await h.resolve(h.calls[2]);
   assert.equal(h.images.length,1);assert.equal(h.calls.length,4,'Image validation must keep the worker occupied');
   await h.resolveImage(h.images[0]);
+  await h.advance(1500);
   assert.equal(h.calls.length,5,'Next task starts after a cover is validated');
   assert.equal(h.state().records[h.calls[2].id].status,'ready');
   await h.finish(run);
@@ -152,8 +156,10 @@ test('actual app keeps metadata+image validation in the same worker slot', async
 
 test('actual app pause and immediate resume cannot accept stale records or progress', async()=>{
   const h=await createScanHarness({count:8}),old=h.start();await flushApp();
+  await h.prime(old);
   const oldCalls=[...h.calls];h.stop('Paused for test');
   const resumed=h.start();await flushApp();
+  await h.prime(resumed);
   const before=h.state();
   assert.equal(h.calls.filter(call=>call.epoch===resumed.epoch).length,4);
   for(const call of oldCalls) await h.resolve(call,{title:'STALE result'});
@@ -165,25 +171,27 @@ test('actual app pause and immediate resume cannot accept stale records or progr
   assert.ok(Object.values(after.records).every(record=>record.title!=='STALE result'));
 });
 
-test('actual app rate pause retains active successes while stopping new claims', async()=>{
+test('actual app automatically recovers from one rate limit and retains active successes', async()=>{
   const h=await createScanHarness({count:30}),run=h.start();await flushApp();
+  await h.prime(run);
   await h.reject(h.calls[0],Object.assign(new Error('Too many requests'),{rateLimited:true}));
   assert.equal(h.calls.length,4);await h.finish(run);
   const state=h.state();
-  assert.equal(h.calls.length,4);assert.equal(state.checked,4);
-  assert.equal(Object.values(state.records).filter(record=>record.status==='ready').length,3);
-  assert.equal(state.records[h.calls[0].id].status,'retry');
-  assert.match(state.pauseReason,/busy|blocked/i);assert.equal(state.running,false);
+  assert.equal(h.calls.length,31);assert.equal(state.checked,30);
+  assert.equal(Object.values(state.records).filter(record=>record.status==='ready').length,30);
+  assert.equal(state.records[h.calls[0].id].status,'ready');
+  assert.doesNotMatch(state.pauseReason,/busy|blocked/i);assert.equal(state.running,false);
 });
 
 test('actual app distinguishes transient lookup failures, failed images, and loaded covers', async()=>{
   const h=await createScanHarness({count:9,imageResult:cover=>!cover.includes('7000000000000000001')}),run=h.start();await flushApp();
+  await h.prime(run);
   await h.reject(h.calls[0],new TypeError('Failed to fetch'));
   await h.finish(run);
   const state=h.state();
-  assert.equal(state.checked,9);assert.equal(h.calls.length,9);
-  assert.equal(state.records[h.calls[0].id].status,'retry');
+  assert.equal(state.checked,9);assert.equal(h.calls.length,10);
+  assert.equal(state.records[h.calls[0].id].status,'ready');
   assert.equal(state.records['7000000000000000001'].status,'no-cover');
   assert.match(state.records['7000000000000000001'].reason,/does not mean.*deleted/i);
-  assert.equal(Object.values(state.records).filter(record=>record.status==='ready').length,7);
+  assert.equal(Object.values(state.records).filter(record=>record.status==='ready').length,8);
 });
