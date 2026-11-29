@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10291f">
+<meta name="description" content="คู่มือ Minecraft Bedrock บน iPad สำหรับมือใหม่ ตั้งแต่คืนแรก การคราฟต์ หาอาหาร ไปจนถึงเล่นกับเพื่อน">
+<title>คู่มือ Minecraft Bedrock สำหรับมือใหม่ | iPad</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+<header class="site-header">
+  <div class="topbar">
+    <a class="brand" href="#top" aria-label="คู่มือ Minecraft กลับไปหน้าแรก">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span><span class="brand-title">คู่มือมายคราฟ</span><span class="brand-sub">BEDROCK FIELD GUIDE</span></span>
+    </a>
+    <span class="header-spacer"></span>
+    <a class="header-link" href="#craft">สูตรคราฟต์</a>
+    <a class="header-link" href="#together">เล่นด้วยกัน</a>
+    <div class="search-wrap">
+      <label class="search-box" for="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="search" type="search" placeholder="ค้นหา เช่น เตียง แร่ หรืออาหาร" autocomplete="off" aria-label="ค้นหาในคู่มือ" aria-controls="search-results">
+      </label>
+      <div id="search-results" class="search-results" hidden aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+<div id="top"></div>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="kicker">A LITTLE GUIDE TO A BIG WORLD</div>
+      <h1 id="hero-title">เริ่มเล่น<br>มายคราฟ<span>Bedrock บน iPad</span></h1>
+      <p class="hero-lead">คู่มือสำหรับคนที่เพิ่งเข้ามาในโลกบล็อก ๆ ตั้งแต่เก็บไม้ชิ้นแรก สร้างบ้าน เอาชีวิตรอด ไปจนถึงออกเดินทางด้วยกัน</p>
+      <div class="hero-actions"><a class="button button-primary" href="#first-night">เริ่มจากคืนแรก</a><a class="button button-light" href="#controls">ดูวิธีควบคุม</a></div>
+    </div>
+    <div class="hero-image">
+      <img src="assets/overworld.webp" alt="ภาพประกอบโลกบล็อกสีเขียว มีบ้านไม้ แม่น้ำ และภูเขา" width="1672" height="941" fetchpriority="high">
+      <span class="hero-caption">ภาพประกอบโลก Minecraft</span>
+    </div>
+  </div>
+</section>
+<nav class="quick-links" aria-label="หัวข้อยอดนิยม"><div class="quick-inner">
+  <span class="quick-label">เปิดดูเร็ว</span>
+  <a href="#first-night">คืนแรก</a><a href="#controls">การควบคุม</a><a href="#craft">สูตรคราฟต์</a><a href="#mining">ขุดแร่</a><a href="#food">อาหาร</a><a href="#together">เล่นสองคน</a><a href="#questions">คำถามที่พบบ่อย</a>
+</div></nav>
+<div class="layout">
+<aside class="sidebar" aria-label="สารบัญคู่มือ">
+<h2>สารบัญ</h2>
+<nav>
+<a href="#start">รู้จักโลก Minecraft</a><a href="#controls">ควบคุมบน iPad</a><a href="#first-night">เอาตัวรอดในคืนแรก</a><a href="#status">หัวใจ ความหิว และช่องเก็บของ</a><a href="#craft">คราฟต์ของชิ้นแรก</a><a href="#mining">เครื่องมือและการขุดแร่</a><a href="#smelting">เตาหลอมและเชื้อเพลิง</a><a href="#food">อาหารและการทำฟาร์ม</a><a href="#home">บ้าน เตียง และการเกิดใหม่</a><a href="#mobs">มอนสเตอร์ที่ควรรู้จัก</a><a href="#explore">ออกสำรวจอย่างปลอดภัย</a><a href="#together">เล่นกับเพื่อนหรือแฟน</a><a href="#next">เป้าหมายหลังจากนี้</a><a href="#questions">คำถามที่พบบ่อย</a>
+</nav><p class="tip">ไม่ต้องจำทุกอย่าง อ่านไปเล่นไป แล้วกลับมาเปิดดูหัวข้อที่ต้องการได้เลย</p>
+</aside>
+<main id="main" class="main-content">
+<section class="chapter" id="start" data-search="เริ่มต้น โหมด survival creative peaceful easy normal hard โลก บล็อก">
+<span class="section-label">เริ่มต้นตรงนี้</span>
+<h2>มายคราฟเล่นยังไง?</h2>
+<p class="chapter-intro">คิดง่าย ๆ ว่าโลกนี้สร้างจากบล็อก เราสามารถเก็บทรัพยากร สร้างของ สำรวจ และสร้างบ้านได้เอง โดยไม่มีลำดับที่บังคับว่าต้องทำทุกอย่างก่อนหลัง</p>
+<div class="info-row">
+  <div class="info-card"><span class="mini-label">โหมดที่ใช้ในคู่มือนี้</span><h3>Survival</h3><p>ต้องหาไอเท็มเอง มีหัวใจ ความหิว และมอนสเตอร์ เหมาะกับการค่อย ๆ สร้างบ้านและผจญภัย</p></div>
+  <div class="info-card"><span class="mini-label">โหมดสร้างอิสระ</span><h3>Creative</h3><p>มีทรัพยากรไม่จำกัด บินได้และทำลายบล็อกได้ทันที เหมาะกับทดลองสร้างสิ่งต่าง ๆ</p></div>
+  <div class="info-card"><span class="mini-label">ความยาก</span><h3>Peaceful–Hard</h3><p>ความยากเปลี่ยนความท้าทายของการเอาชีวิตรอด เช่น มอนสเตอร์และความหิว โดย Peaceful ไม่มีมอนสเตอร์ศัตรูส่วนใหญ่</p></div>
+</div>
+<div class="note green"><strong>สำหรับการเริ่มเล่นสองคน:</strong> คู่มือนี้อธิบาย Survival เป็นหลัก ไม่ต้องลงแอดออน และค่อย ๆ เล่นไปตามจังหวะของตัวเองได้เลย</div>
+<h3>วงจรการเล่นพื้นฐาน</h3>
+<div class="cycle" aria-label="เก็บของ สร้างเครื่องมือ สำรวจ และนำของกลับบ้าน"><div>เก็บทรัพยากร</div><span aria-hidden="true">›</span><div>คราฟต์เครื่องมือ</div><span aria-hidden="true">›</span><div>สำรวจและหาอาหาร</div><span aria-hidden="true">›</span><div>สร้างบ้านและพัฒนา</div></div>
+<p>กลางวันเหมาะกับการเก็บของ ส่วนกลางคืนและบริเวณมืดอาจมีมอนสเตอร์เกิด จึงควรเตรียมที่หลบและแสงสว่างก่อนฟ้ามืด</p>
+</section>
+
+<section class="chapter" id="controls" data-search="จอสัมผัส ปุ่ม เดิน มอง กระโดด โจมตี แตะ ค้าง ขุด ทุบ วางบล็อก หมอบ วิ่ง hotbar ipad">
+<span class="section-label">มือใหม่บน iPad</span>
+<h2>ควบคุมตัวละครด้วยจอสัมผัส</h2>
+<p class="chapter-intro">ลองฝึกในพื้นที่โล่งก่อน ใช้มือซ้ายเดิน มือขวามอง แล้วค่อยลองเก็บและวางบล็อก ตำแหน่งและวิธีแตะอาจต่างกันตามรูปแบบปุ่มสัมผัสที่ใช้อยู่</p>
+<figure class="scene">
+ <div class="device-figure"><div class="device" role="img" aria-label="แผนภาพจำลองหน้าจอ iPad: ด้านซ้ายควบคุมการเดิน พื้นที่กลางจอใช้มองหรือแตะสิ่งของ และด้านขวามีปุ่มกระโดด"><div class="device-overlay"><span class="touch-control">ซ้ายมือ<br>ควบคุมการเดิน</span><span class="touch-control">ขวามือ<br>มองและกระโดด</span></div><span class="touch-center" aria-hidden="true">+</span></div></div>
+ <div class="touch-info"><div><strong>เดิน</strong><p>ใช้ปุ่มทิศทางหรือจอยฝั่งซ้าย เดินเข้าไปใกล้ไอเท็มที่ตกเพื่อเก็บ</p></div><div><strong>มอง</strong><p>ลากนิ้วบนพื้นที่ว่างของจอเพื่อหันมุมมอง ลองมองขึ้น ลง และรอบตัว</p></div><div><strong>กระโดด / หมอบ</strong><p>ใช้ปุ่มบนจอ หมอบช่วยเดินใกล้ขอบได้ปลอดภัยขึ้น แต่ยังต้องระวัง</p></div></div>
+ <figcaption>ภาพจำลองเพื่ออธิบายพื้นที่ควบคุม ปุ่มและหน้าตาจริงขึ้นอยู่กับรูปแบบการควบคุมและเวอร์ชันเกม</figcaption>
+</figure>
+<div class="two-col">
+ <div class="panel"><h3>เก็บหรือทำลายบล็อก</h3><ol><li>หันไปหาต้นไม้และเข้าไปใกล้</li><li>แตะค้างที่บล็อกไม้จนบล็อกแตก หรือใช้ปุ่มขุดตามรูปแบบควบคุม</li><li>เดินเข้าไปเก็บไม้ที่หล่น แล้วเลือกในแถบด้านล่าง</li></ol></div>
+ <div class="panel"><h3>ใช้ของและต่อสู้</h3><ol><li>แตะช่องในแถบลัดเพื่อถือไอเท็ม</li><li>แตะบล็อกหรือใช้ปุ่มวาง/ใช้ เพื่อวางของ เปิดหีบ หรือใช้โต๊ะคราฟต์</li><li>แตะเป้าหมายหรือใช้ปุ่มโจมตีเมื่อต้องต่อสู้</li></ol></div>
+</div>
+<div class="note"><strong>กินอาหาร:</strong> เลือกอาหารในแถบลัดแล้วใช้คำสั่งใช้ไอเท็ม โดยแบบสัมผัสทั่วไปคือแตะค้างบนพื้นที่ว่างจนกินเสร็จ; บางรูปแบบมีปุ่มใช้แยก และโดยทั่วไปจะกินอาหารปกติไม่ได้เมื่อแถบความหิวเต็ม</div>
+<p>ปุ่ม <strong>…</strong> ใช้เปิดช่องเก็บของ ส่วนการวิ่งและหมอบมีปุ่มเฉพาะตามรูปแบบที่ใช้ ถ้าปุ่มบนเครื่องไม่ตรงกับภาพ ให้ยึดป้ายปุ่มและหน้าจอในเกมเป็นหลัก</p>
+</section>
+
+<section class="chapter" id="first-night" data-search="วันแรก คืนแรก ไม้ แกะ คบไฟ บ้าน นอน เริ่มเล่น first day first night">
+<span class="section-label">เส้นทางเริ่มต้น</span>
+<h2>เอาตัวรอดให้พ้นคืนแรก</h2>
+<p class="chapter-intro">ไม่ต้องรีบทำบ้านสวย เป้าหมายคือมีเครื่องมือ อาหาร แสง และที่หลบก่อนมอนสเตอร์ออกมา</p>
+<ol class="steps">
+ <li><span class="step-num">1</span><div><strong>เก็บไม้ 5–8 บล็อก</strong><p>ใช้มือทุบลำต้นต้นไม้ เดินเก็บไม้ จากนั้นเปิดช่องเก็บของและเปลี่ยนไม้เป็นแผ่นไม้</p></div></li>
+ <li><span class="step-num">2</span><div><strong>ทำโต๊ะคราฟต์และเสียมไม้</strong><p>ใช้แผ่นไม้ 4 ชิ้นทำโต๊ะ วางลงพื้นแล้วแตะเปิด ทำแท่งไม้และเสียมไม้จากโต๊ะนั้น</p></div></li>
+ <li><span class="step-num">3</span><div><strong>ขุดหินและเปลี่ยนเป็นเครื่องมือหิน</strong><p>ใช้เสียมไม้ขุดหินสีเทาจนได้หินหยาบ แล้วทำเสียมหิน ดาบ และเตาหลอมถ้าหินพอ</p></div></li>
+ <li><span class="step-num">4</span><div><strong>หาอาหารและขนแกะ</strong><p>เก็บเนื้อจากสัตว์และทำให้สุกด้วยเตาหลอม ส่วนเตียงธรรมดาใช้ขนแกะสีเดียวกัน 3 ชิ้นกับแผ่นไม้ 3 ชิ้น</p></div></li>
+ <li><span class="step-num">5</span><div><strong>หาที่หลบ จุดไฟ และนอน</strong><p>สร้างเพิงง่าย ๆ หรือขุดเข้าไปในเนิน ปิดทางเข้า วางคบไฟและเตียง หากยังไม่มีเตียงให้อยู่ในที่ปลอดภัยจนเช้า</p></div></li>
+</ol>
+<div class="checklist">
+ <div class="checklist-head"><div><h3>เช็กลิสต์ก่อนฟ้ามืด</h3><p>แตะทำเครื่องหมายได้ ข้อมูลจะเก็บไว้ในเบราว์เซอร์เครื่องนี้</p></div><strong id="check-count">0 / 6</strong></div>
+ <div class="check-items">
+  <label class="check-item"><input type="checkbox" data-check="wood"><span>ไม้และแผ่นไม้</span></label><label class="check-item"><input type="checkbox" data-check="table"><span>โต๊ะคราฟต์และเครื่องมือ</span></label>
+  <label class="check-item"><input type="checkbox" data-check="food"><span>อาหารสำรอง</span></label><label class="check-item"><input type="checkbox" data-check="shelter"><span>ที่หลบที่ปิดได้</span></label>
+  <label class="check-item"><input type="checkbox" data-check="light"><span>คบไฟหรือแสงสว่าง</span></label><label class="check-item"><input type="checkbox" data-check="beds"><span>เตียงสำหรับแต่ละคน ถ้าหาได้</span></label>
+ </div>
+</div>
+<div class="note green">เล่นสองคนแล้วหาแกะไม่ทัน? เข้าหลบในบ้านเดียวกันก่อนได้ ไม่จำเป็นต้องมีเตียงเพื่อรอดคืนแรก</div>
+</section>
+
+<section class="chapter" id="status" data-search="hud แถบลัด หัวใจ ความหิว เกราะ exp ประสบการณ์ inventory กระเป๋า ช่องเก็บของ durability stack">
+<span class="section-label">อ่านหน้าจอให้เป็น</span><h2>หัวใจ ความหิว และของในกระเป๋า</h2>
+<p class="chapter-intro">ระหว่างเล่น Survival ให้ดูแถบด้านล่างบ่อย ๆ โดยเฉพาะตอนออกสำรวจและก่อนสู้กับมอนสเตอร์</p>
+<figure class="scene"><div class="status-demo">
+ <div class="status-line"><small>หัวใจ</small><svg class="pixel-icon"><use href="assets/items.svg#heart"/></svg><svg class="pixel-icon"><use href="assets/items.svg#heart"/></svg><svg class="pixel-icon"><use href="assets/items.svg#heart"/></svg><svg class="pixel-icon"><use href="assets/items.svg#heart"/></svg><svg class="pixel-icon"><use href="assets/items.svg#heart"/></svg><span>เลือด / พลังชีวิต</span></div>
+ <div class="status-line"><small>อาหาร</small><svg class="pixel-icon"><use href="assets/items.svg#food"/></svg><svg class="pixel-icon"><use href="assets/items.svg#food"/></svg><svg class="pixel-icon"><use href="assets/items.svg#food"/></svg><svg class="pixel-icon"><use href="assets/items.svg#food"/></svg><svg class="pixel-icon"><use href="assets/items.svg#food"/></svg><span>ความอิ่ม / ความหิว</span></div>
+ </div><figcaption>ภาพตัวอย่างย่อ ในเกมปกติมีหัวใจ 10 ดวงและช่องความหิว 10 ช่อง รูปลักษณ์อาจเปลี่ยนตามสถานการณ์</figcaption></figure>
+<div class="two-col"><div class="panel"><h3>พลังชีวิตและความหิว</h3><p>หัวใจลดเมื่อถูกโจมตี ตกจากที่สูง ไฟไหม้ หรือได้รับความเสียหายแบบอื่น ถ้าหมดจะตายและเกิดใหม่</p><p>ความหิวลดจากกิจกรรมต่าง ๆ เช่น วิ่งและต่อสู้ กินอาหารเพื่อเติมความอิ่ม เมื่ออิ่มพอร่างกายจะค่อย ๆ ฟื้นเลือดตามเงื่อนไขของเกม</p></div>
+<div class="panel"><h3>แถบลัดและช่องเก็บของ</h3><p>ช่องด้านล่างคือ <strong>hotbar</strong> แตะช่องเพื่อถือไอเท็ม ช่องอื่นอยู่ใน inventory ซึ่งเปิดด้วยปุ่ม <strong>…</strong> และย้ายของเข้าช่องลัดได้</p><p>ของประเภทเดียวกันมักซ้อนกันเป็นกอง เครื่องมือมีความทนทาน ใช้ไปเรื่อย ๆ จะเสื่อมและแตกได้</p></div></div>
+<p><strong>เกราะ</strong> ช่วยลดความเสียหาย และแถบ <strong>XP</strong> คือค่าประสบการณ์ที่ได้จากกิจกรรม เช่น ขุดแร่ หลอมของ หรือกำจัดมอนสเตอร์ เอาไปใช้กับระบบพัฒนาของในภายหลัง</p>
+<div class="note">อย่าออกจากบ้านด้วยหัวใจต่ำและไม่มีอาหาร หากของในกระเป๋าเต็ม ไอเท็มใหม่อาจไม่ถูกเก็บจนกว่าจะมีที่ว่าง</div>
+</section>
+
+<section class="chapter" id="craft" data-search="คราฟ คราฟต์ crafting recipe สูตร ไม้ แท่งไม้ โต๊ะ หีบ เตียง เตา เสียม ดาบ คบไฟ ถัง ขนมปัง">
+<span class="section-label">เปิดดูสูตรได้ระหว่างเล่น</span><h2>โต๊ะคราฟต์และสูตรที่ใช้บ่อย</h2>
+<p class="chapter-intro">การคราฟต์คือการเปลี่ยนวัตถุดิบให้เป็นของใหม่ เปิดช่องเก็บของเพื่อทำสูตรง่าย ๆ หรือแตะโต๊ะคราฟต์เพื่อใช้ตาราง 3 × 3 แล้วเลือกสูตรจากรายการในเกมได้</p>
+<p>ภาพด้านล่างแสดงตัวอย่างการจัดของในตาราง แตะชื่อสูตรเพื่อเปลี่ยนภาพ ไม่จำเป็นต้องจำตำแหน่งทั้งหมด เพราะหนังสือสูตรในเกมช่วยแสดงวัตถุดิบและสูตรที่เลือกได้</p>
+<div class="recipe-workbench" aria-label="สูตรคราฟต์พื้นฐาน">
+ <div class="recipe-menu" id="recipe-menu" role="group" aria-label="เลือกสูตรคราฟต์"></div>
+ <div class="recipe-body" id="recipe-body" aria-live="polite"><p>กำลังแสดงสูตรคราฟต์…</p></div>
+</div>
+<noscript><p>เปิด JavaScript ในเบราว์เซอร์เพื่อดูภาพสูตรแบบเลือกได้ สูตรเริ่มต้น: ไม้ 1 บล็อก = แผ่นไม้ 4 ชิ้น; แผ่นไม้ 4 ชิ้น = โต๊ะคราฟต์ 1 ตัว</p></noscript>
+<div class="note"><strong>หาไอเท็มไม่เจอในรายการ?</strong> ตรวจว่ามีวัตถุดิบครบหรือไม่ และสูตรนั้นจำเป็นต้องใช้โต๊ะคราฟต์หรือเปล่า ชื่อไอเท็มอาจแสดงเป็นภาษาไทยหรืออังกฤษตามภาษาของเกม</div>
+</section>
+
+<section class="chapter" id="mining" data-search="ขุดเหมือง แร่ iron coal copper diamond obsidian เสียม เหล็ก เพชร ถ่านหิน ทอง pickaxe ขวาน พลั่ว จอบ axe shovel hoe">
+<span class="section-label">เครื่องมือและทรัพยากร</span><h2>เลือกเครื่องมือให้ถูกงาน</h2>
+<p class="chapter-intro">เครื่องมือแต่ละชนิดเก็บของได้ต่างกัน โดยเฉพาะแร่: แม้จะทุบบล็อกแตกได้ หากใช้เสียมระดับต่ำเกินไปก็อาจไม่ได้แร่กลับมา</p>
+<div class="info-row"><div class="info-card"><span class="inline-icon"><svg class="pixel-icon"><use href="assets/items.svg#pick-stone"/></svg><strong>เสียม · Pickaxe</strong></span><p>ขุดหินและแร่ ใช้ระดับเครื่องมือให้เหมาะกับแร่</p></div><div class="info-card"><strong>ขวาน · Axe</strong><p>ตัดไม้และบล็อกทำจากไม้ได้เร็วขึ้น</p></div><div class="info-card"><strong>พลั่ว / จอบ</strong><p>พลั่วใช้กับดิน ทราย กรวด ส่วนจอบใช้พรวนดินปลูกพืช</p></div></div>
+<h3>เสียมขั้นต่ำสำหรับแร่ที่เจอบ่อย</h3>
+<div class="table-wrap"><table><thead><tr><th>สิ่งที่ต้องการขุด</th><th>เสียมขั้นต่ำ</th><th>สิ่งที่ควรรู้</th></tr></thead><tbody>
+<tr><td>หิน / ถ่านหิน</td><td><span class="inline-icon"><svg class="pixel-icon"><use href="assets/items.svg#pick-wood"/></svg>ไม้</span></td><td>ถ่านใช้ทำคบไฟและเป็นเชื้อเพลิง</td></tr>
+<tr><td>เหล็ก / ทองแดง</td><td><span class="inline-icon"><svg class="pixel-icon"><use href="assets/items.svg#pick-stone"/></svg>หิน</span></td><td>นำเหล็กดิบและทองแดงดิบไปหลอม</td></tr>
+<tr><td>ทอง / เรดสโตน / เพชร</td><td><span class="inline-icon"><svg class="pixel-icon"><use href="assets/items.svg#pick-iron"/></svg>เหล็ก</span></td><td>หากใช้เสียมหินขุดเพชร จะไม่ได้เพชร</td></tr>
+<tr><td>ออบซิเดียน</td><td>เพชร</td><td>แข็งมากและใช้เวลาขุดนาน</td></tr>
+</tbody></table></div>
+<p>เส้นทางพัฒนาที่ง่ายคือ <strong>เสียมไม้ → เสียมหิน → หลอมเหล็ก → เสียมเหล็ก → เพชร</strong> เครื่องมือบางชนิดในเกมมีวัสดุอื่นด้วย แต่เส้นทางนี้พอสำหรับเริ่มต้น</p>
+<div class="note red"><strong>กฎทองของการขุด:</strong> อย่าขุดบล็อกตรงใต้เท้าตัวเอง อาจตกถ้ำลึกหรือลาวา ให้ขุดเป็นขั้นบันไดและวางคบไฟระหว่างทาง</div>
+</section>
+
+<section class="chapter" id="smelting" data-search="เตาหลอม furnace smelt iron raw iron เหล็กดิบ ถ่านไม้ charcoal เชื้อเพลิง glass sand ทำอาหาร">
+<span class="section-label">จากวัตถุดิบเป็นของใช้</span><h2>ใช้เตาหลอมให้เป็น</h2>
+<p class="chapter-intro">เตาหลอมใช้ทำอาหารและเปลี่ยนวัตถุดิบหลายอย่างให้ใช้งานได้ สร้างจากหินหยาบ 8 ก้อน โดยเว้นช่องกลางของตารางคราฟต์</p>
+<div class="two-col"><div class="panel"><h3>วิธีใช้เตา</h3><ol><li>วางเตาและแตะเพื่อเปิด</li><li>ใส่สิ่งที่จะหลอมในช่องวัตถุดิบ เช่น เหล็กดิบ เนื้อดิบ หรือทราย</li><li>ใส่เชื้อเพลิง เช่น ถ่านหิน ถ่านไม้ หรือไม้ในช่องเชื้อเพลิง</li><li>รอแถบทำงานเต็ม แล้วแตะหยิบผลผลิต</li></ol></div>
+<div class="panel"><h3>เริ่มจากสามอย่างนี้</h3><ul><li><strong>เหล็กดิบ → แท่งเหล็ก</strong> สำหรับเสียม ถัง เกราะ และอุปกรณ์</li><li><strong>เนื้อดิบ → เนื้อสุก</strong> กินเพื่อเติมความหิว</li><li><strong>ทราย → กระจก</strong> ใช้ทำหน้าต่างบ้าน</li></ul></div></div>
+<div class="note green"><strong>ยังหาถ่านหินไม่เจอ?</strong> หลอมท่อนไม้ในเตาโดยใช้ไม้เป็นเชื้อเพลิง จะได้ถ่านไม้ (charcoal) แล้วนำถ่านไม้กับแท่งไม้มาทำคบไฟได้</div>
+</section>
+
+<section class="chapter" id="food" data-search="อาหาร farm ฟาร์ม เพาะปลูก wheat เมล็ด seed ข้าวสาลี ขนมปัง สัตว์ เพาะพันธุ์ หิว">
+<span class="section-label">อยู่ได้ระยะยาว</span><h2>หาอาหารและทำฟาร์มง่าย ๆ</h2>
+<p class="chapter-intro">อาหารช่วยเติมความอิ่มและทำให้ฟื้นเลือดได้เมื่ออิ่มพอ เริ่มจากหาอาหารใกล้บ้าน แล้วค่อยสร้างแหล่งอาหารที่กลับมาใช้ซ้ำได้</p>
+<div class="info-row"><div class="info-card"><strong>เนื้อสัตว์</strong><p>วัว หมู ไก่ และแกะให้เนื้อเมื่อถูกกำจัด นำไปปรุงในเตาก่อนกินจะคุ้มกว่า</p></div><div class="info-card"><strong>ขนมปัง</strong><p>ปลูกข้าวสาลี เมื่อโตเต็มที่เก็บเกี่ยว แล้วคราฟต์ข้าวสาลี 3 ชิ้นเป็นขนมปัง</p></div><div class="info-card"><strong>สัตว์เลี้ยงในฟาร์ม</strong><p>ล้อมคอกและใช้พืชที่ถูกชนิดให้อาหารสัตว์สองตัวโตเต็มวัยเพื่อเพิ่มจำนวน</p></div></div>
+<h3>ลองปลูกข้าวสาลีแปลงแรก</h3>
+<ol class="steps"><li><span class="step-num">1</span><div><strong>หาเมล็ด</strong><p>ทำลายหญ้าเตี้ยเพื่อหาเมล็ดข้าวสาลี เก็บและถือเมล็ดไว้</p></div></li><li><span class="step-num">2</span><div><strong>เตรียมแปลงใกล้น้ำ</strong><p>ใช้จอบพรวนบล็อกดินหรือหญ้าใกล้น้ำ ให้แปลงมีแสงและอยู่ห่างน้ำไม่เกิน 4 บล็อก</p></div></li><li><span class="step-num">3</span><div><strong>ปลูก รอ แล้วเก็บเกี่ยว</strong><p>ใช้เมล็ดกับดินที่พรวน รอให้ต้นโตเต็มที่เป็นสีทองก่อนทำลายเพื่อเก็บข้าวสาลีและเมล็ดไปปลูกต่อ</p></div></li></ol>
+<div class="note">วัวและแกะชอบข้าวสาลี หมูชอบแครอต ไก่กินเมล็ดพืช หากพลาดเดินหรือกระโดดเหยียบแปลง ดินอาจกลับสภาพได้</div>
+</section>
+
+<section class="chapter" id="home" data-search="บ้าน bed เตียง นอน spawn respawn ตาย เกิดใหม่ หีบ เก็บของ chest เกิดใหม่ เวลากลางคืน">
+<span class="section-label">ที่พักและจุดเกิด</span><h2>บ้าน เตียง และการเกิดใหม่</h2>
+<div class="two-col"><div class="panel"><h3>บ้านหลังแรกต้องมีอะไร?</h3><ul><li>กำแพง หลังคา และประตูหรือทางเข้าที่ปิดได้</li><li>คบไฟทั้งในบ้านและรอบบ้านเพื่อลดจุดมืด</li><li>โต๊ะคราฟต์ เตาหลอม หีบ และเตียง</li><li>วางของสำคัญในหีบก่อนออกเดินทางไกล</li></ul></div><div class="panel"><h3>เตียงธรรมดาทำอะไรได้?</h3><ul><li>นอนตอนกลางคืนหรือพายุฝนฟ้าคะนองเพื่อข้ามช่วงเวลา</li><li>ใช้เตียงใน Overworld เพื่อกำหนดจุดเกิดใหม่</li><li>ถ้าย้ายหรือทำลายเตียง ต้องใช้เตียงอีกครั้งเพื่อตั้งจุดใหม่</li><li>ถ้ามีมอนสเตอร์อยู่ใกล้เกินไปอาจนอนไม่ได้</li></ul></div></div>
+<div class="note red"><strong>ถ้าตาย:</strong> ตามค่าเริ่มต้นของ Survival ไอเท็มจะตกไว้ใกล้จุดที่ตาย และตัวละครจะเกิดใหม่ที่เตียงที่ใช้ได้ หรือจุดเกิดของโลกถ้าไม่มีเตียง รีบกลับไปเก็บของ เพราะของที่ตกอาจหายหลังเวลาผ่านไปในพื้นที่ที่กำลังโหลด หรือถูกลาวาทำลาย</div>
+<p>เตียงในสูตรนี้หมายถึง<strong>เตียงธรรมดา</strong>ที่ทำจากขนแกะ 3 ชิ้นสีเดียวกันและแผ่นไม้ 3 ชิ้น เกมบางเวอร์ชันอาจมีเตียงชนิดอื่นที่ทำงานต่างกัน</p>
+</section>
+
+<section class="chapter" id="mobs" data-search="มอนสเตอร์ mob creeper ครีปเปอร์ zombie ซอมบี้ skeleton โครงกระดูก spider แมงมุม ศัตรู ต่อสู้">
+<span class="section-label">พบมอนสเตอร์</span><h2>ศัตรูที่มือใหม่ควรรู้จัก</h2>
+<p class="chapter-intro">ส่วนใหญ่อันตรายขึ้นในที่มืดและตอนกลางคืน เริ่มจากรักษาระยะและหาทางหนี การหลบกลับบ้านเป็นทางเลือกที่ดีเสมอ</p>
+<div class="mob-grid">
+ <div class="mob"><div class="mob-face" aria-hidden="true">▰</div><div><h3>Creeper</h3><p>ตัวเขียวเงียบ ๆ เดินเข้ามาใกล้แล้วระเบิด ได้ยินเสียงฟู่ให้รีบถอย ระวังระเบิดทำลายบ้าน</p></div></div>
+ <div class="mob"><div class="mob-face zombie" aria-hidden="true">••</div><div><h3>Zombie</h3><p>เข้ามาโจมตีระยะใกล้ พบได้ในที่มืด ส่วนใหญ่ไหม้กลางแดดหากไม่มีสิ่งป้องกัน</p></div></div>
+ <div class="mob"><div class="mob-face skeleton" aria-hidden="true">••</div><div><h3>Skeleton</h3><p>ยิงธนูจากระยะไกล หลบหลังบล็อกและอย่าวิ่งเข้าหาตรง ๆ โดยไม่มีที่กำบัง</p></div></div>
+ <div class="mob"><div class="mob-face spider" aria-hidden="true">••</div><div><h3>Spider</h3><p>ปีนกำแพงได้และขนาดกว้างกว่าผู้เล่น ระวังเวลาสำรวจถ้ำและตอนกลางคืน</p></div></div>
+</div>
+<div class="note">เกราะและโล่ช่วยป้องกันได้ แต่การมีอาหาร ทางหนี และไม่ลงถ้ำลึกเกินไปตั้งแต่แรกก็สำคัญไม่แพ้กัน</div>
+</section>
+
+<section class="chapter" id="explore" data-search="สำรวจ ถ้ำ cave lava ลาวา น้ำ หลงทาง map แผนที่ เรือ boat torch คบไฟ อุปกรณ์">
+<span class="section-label">ก่อนออกเดินทาง</span><h2>สำรวจโดยไม่หลงและไม่เสียของ</h2>
+<div class="two-col"><div class="panel"><h3>ของที่ควรพก</h3><ul><li>อาหารสุกให้เพียงพอและคบไฟจำนวนมาก</li><li>เสียมสำรอง อาวุธ และเกราะที่มี</li><li>บล็อกสำหรับสร้างทางหรือปิดช่องอันตราย</li><li>โต๊ะคราฟต์ และถังน้ำเมื่อทำได้</li></ul></div><div class="panel"><h3>ระหว่างสำรวจ</h3><ul><li>จำจุดสังเกตของบ้าน วางคบไฟหรือบล็อกเป็นแนวกลับ</li><li>พกแผนที่เมื่อมี และบอกตำแหน่งกันก่อนแยกทาง</li><li>ระวังหน้าผา น้ำลึก ลาวา และทางลงที่กลับขึ้นยาก</li><li>เก็บของมีค่าที่ฐานก่อนลงถ้ำรอบใหม่</li></ul></div></div>
+<p>เรือช่วยเดินทางทางน้ำได้เร็ว และโดยทั่วไปนั่งได้สองคน ถ้าเห็นถ้ำใหญ่เกินรับมือให้ปักหลักตรงปากถ้ำก่อน อย่าลืมว่าในถ้ำกลางวันก็ยังมืดได้</p>
+</section>
+
+<section class="chapter" id="together" data-search="เพื่อน แฟน เล่นด้วยกัน multiplayer friends invite lan realm wifi host สองคน นอน">
+<span class="section-label">สองคนสนุกกว่า</span><h2>เล่นกับเพื่อนหรือแฟน</h2>
+<p class="chapter-intro">iPad ทั้งสองเครื่องเล่น Bedrock ด้วยกันได้ จะเข้าผ่านรายชื่อเพื่อนออนไลน์หรือผ่านเครือข่ายเดียวกันก็ได้ตามความพร้อมของเครื่องและบัญชี</p>
+<ol class="steps"><li><span class="step-num">1</span><div><strong>ใช้เกม Bedrock เวอร์ชันที่เข้ากัน</strong><p>ทั้งสองคนต้องมีเกมและใช้เวอร์ชันที่เข้ากันได้ สำหรับการเล่นออนไลน์ให้เพิ่มกันเป็นเพื่อนใน Minecraft / Microsoft</p></div></li><li><span class="step-num">2</span><div><strong>ให้คนหนึ่งเปิดโลก</strong><p>เจ้าของโลกเข้าเล่นโลกของตัวเอง แล้วเชิญเพื่อน หรือให้อีกคนดูโลกจากแท็บเพื่อน หากเล่น LAN ให้เชื่อมเครือข่ายเดียวกัน</p></div></li><li><span class="step-num">3</span><div><strong>เข้ามาแล้วตั้งฐานร่วมกัน</strong><p>แบ่งหน้าที่คนหนึ่งเก็บไม้ อีกคนหาอาหาร ช่วยกันทำบ้าน หีบ และเตียงคนละเตียง</p></div></li></ol>
+<div class="note green"><strong>เรื่องการนอน:</strong> โดยค่าปกติของโลก ผู้เล่นที่เกี่ยวข้องต้องเข้านอนพร้อมกันจึงจะข้ามคืนได้ ให้แต่ละคนใช้เตียงของตัวเองเพื่อตั้งจุดเกิด</div>
+<p>โลกทั่วไปต้องให้เจ้าของโลกเปิดเล่นอยู่ อีกคนจึงเข้าได้ ส่วน <strong>Realms</strong> เป็นบริการเช่าโลกที่ออนไลน์ได้แม้เจ้าของไม่อยู่ ไม่จำเป็นต้องสมัคร Realms เพื่อเล่นด้วยกันในโลกปกติ</p>
+<p>หากเข้ากันไม่ได้ ให้ตรวจเวอร์ชัน การเป็นเพื่อน การอนุญาตเล่นหลายคนของบัญชี และว่าเจ้าของโลกออนไลน์อยู่ แล้วดู <a href="https://help.minecraft.net/hc/en-us/articles/4409236107789-Minecraft-Multiplayer-Connectivity-Issues" target="_blank" rel="noopener noreferrer">แนวทางแก้ปัญหาจาก Minecraft</a></p>
+</section>
+
+<section class="chapter" id="next" data-search="nether end enchant redstone villager หมู่บ้าน ชาวบ้าน โลกอื่น ขั้นต่อไป">
+<span class="section-label">เมื่อเริ่มคล่องแล้ว</span><h2>แล้วหลังจากคืนแรกทำอะไรดี?</h2>
+<p class="chapter-intro">เลือกเป้าหมายเล็ก ๆ ที่สนุกสำหรับทั้งคู่ ไม่ต้องรีบไปบอสหรือสร้างระบบซับซ้อน</p>
+<div class="info-row"><div class="info-card"><strong>ทำฐานให้น่าอยู่</strong><p>ขยายบ้าน ทำฟาร์ม คอกสัตว์ ห้องเก็บของ และทางเดินเชื่อมสถานที่สำคัญ</p></div><div class="info-card"><strong>สำรวจหมู่บ้าน</strong><p>พบชาวบ้าน แลกเปลี่ยนของด้วยมรกต และสำรวจพื้นที่รอบฐานอย่างระมัดระวัง</p></div><div class="info-card"><strong>พัฒนาอุปกรณ์</strong><p>ทำชุดเกราะเหล็ก หาเพชร แล้วค่อยเรียนรู้การร่ายมนตร์หรือ Redstone เมื่อพร้อม</p></div></div>
+<p>โลกหลักเรียกว่า <strong>Overworld</strong> ส่วน <strong>Nether</strong> และ <strong>The End</strong> เป็นพื้นที่อันตรายกว่าที่ค่อยไปสำรวจภายหลังได้ เมื่อมีอาหาร เกราะ และอุปกรณ์พร้อม</p>
+</section>
+
+<section class="chapter" id="questions" data-search="คำถาม ปัญหา ถ่านหิน เพชร ตาย หลง กินไม่ได้ คราฟไม่ได้ นอนไม่ได้ ขุดไม่ได้">
+<span class="section-label">เปิดดูเวลาติดขัด</span><h2>คำถามที่เจอบ่อย</h2>
+<div class="details-list">
+<details><summary>ทุบแร่แล้วทำไมไม่ได้ของ?</summary><div>อาจใช้เสียมระดับต่ำเกินไป เช่น เพชรต้องใช้เสียมเหล็กขึ้นไป ตรวจตารางในหัวข้อเครื่องมือก่อนขุด</div></details>
+<details><summary>ทำไมกดนอนบนเตียงไม่ได้?</summary><div>นอนเพื่อข้ามเวลาได้ตอนกลางคืนหรือพายุ และต้องไม่มีมอนสเตอร์อยู่ใกล้เกินไป ในโลกหลายคนอาจต้องรอให้คนอื่นเข้านอนด้วย</div></details>
+<details><summary>ไม่มีถ่านหิน จะทำคบไฟยังไง?</summary><div>หลอมท่อนไม้ด้วยเตาให้เป็นถ่านไม้ จากนั้นคราฟต์ถ่านไม้กับแท่งไม้ ได้คบไฟ 4 อัน</div></details>
+<details><summary>กดกินอาหารแล้วไม่เกิดอะไรขึ้น?</summary><div>ตรวจว่าเลือกอาหารอยู่ ใช้ท่าทางหรือปุ่มใช้ไอเท็มจนกินเสร็จ และดูว่าแถบความหิวเต็มหรือไม่ อาหารทั่วไปมักกินไม่ได้เมื่ออิ่มเต็ม</div></details>
+<details><summary>ตายแล้วของอยู่ที่ไหน?</summary><div>ตามค่าเริ่มต้นของจะตกใกล้จุดที่ตาย กลับไปเก็บโดยเร็ว แต่ของอาจหายเมื่อเวลาผ่านไปในพื้นที่ที่โหลด หรือถูกลาวาทำลาย หากตั้งกติกาโลกต่างออกไปผลอาจไม่เหมือนกัน</div></details>
+<details><summary>หาเพื่อนไม่เจอหรือเข้าร่วมโลกไม่ได้?</summary><div>ดูว่าใช้ Bedrock เวอร์ชันที่เข้ากัน เป็นเพื่อนกันแล้ว บัญชีอนุญาตเล่นหลายคน และเจ้าของโลกเปิดออนไลน์อยู่ หากใช้ LAN ให้เชื่อมเครือข่ายเดียวกัน</div></details>
+</div>
+<div class="end-card"><div><h3>พร้อมเริ่มผจญภัยแล้ว</h3><p>เอาแค่ไม้ เครื่องมือ และที่พักให้พร้อมก่อน แล้วค่อย ๆ สร้างโลกของคุณด้วยกัน</p></div><a class="button" href="#first-night">กลับไปเช็กลิสต์คืนแรก</a></div>
+</section>
+</main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div><h3>คู่มือมายคราฟสำหรับมือใหม่</h3><p class="footer-small">จัดทำเพื่อช่วยเริ่มเล่น Minecraft: Bedrock Edition บน iPad เนื้อหาอ้างอิงจากคู่มือของ Minecraft และอาจมีรายละเอียดเปลี่ยนตามเวอร์ชัน</p><p class="footer-small">ภาพประกอบเป็นภาพจำลอง ไม่ใช่ภาพหน้าจอเกมจริง เว็บไซต์นี้ไม่ใช่เว็บไซต์ทางการของ Minecraft หรือ Mojang</p></div>
+<div><strong>อ่านเพิ่มเติมจาก Minecraft</strong><ul><li><a href="https://www.minecraft.net/en-us/article/minecraft-controls" target="_blank" rel="noopener noreferrer">Minecraft Controls</a></li><li><a href="https://www.minecraft.net/en-us/article/how-survive-your-first-night-minecraft" target="_blank" rel="noopener noreferrer">How to Survive Your First Night</a></li><li><a href="https://www.minecraft.net/en-us/article/how-craft" target="_blank" rel="noopener noreferrer">How to Craft</a></li><li><a href="https://www.minecraft.net/en-us/article/spawning-and-dying" target="_blank" rel="noopener noreferrer">Spawning and Dying</a></li><li><a href="https://help.minecraft.net/hc/en-us/articles/24122512131213" target="_blank" rel="noopener noreferrer">Join a Friend’s World</a></li></ul></div>
+</div></footer>
+</body>
+</html>
