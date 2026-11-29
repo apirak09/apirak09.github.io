@@ -14,6 +14,92 @@ const recipes = [
   {id:'bread', title:'ขนมปัง', output:'bread', qty:'ได้ 1 ชิ้น', ingredients:'ข้าวสาลี 3 ชิ้น', note:'ปลูกและเก็บข้าวสาลีที่โตเต็มที่เพื่อทำอาหาร', slots:['wheat','wheat','wheat','','','','','','']},
   {id:'bucket', title:'ถัง', output:'bucket', qty:'ได้ 1 ใบ', ingredients:'แท่งเหล็ก 3 ชิ้น', note:'ใช้ตักน้ำหรือลาวา มีประโยชน์มากเวลาออกสำรวจ', slots:['iron','','iron','','iron','','','','']}
 ];
+const recipeScreenshots = {
+  "planks": {
+    "file": "assets/screenshots/planks.webp",
+    "credit": "Minecraft",
+    "source": "https://www.minecraft.net/en-us/article/how-craft",
+    "width": 1280,
+    "height": 720
+  },
+  "bench": {
+    "file": "assets/screenshots/table.webp",
+    "credit": "Minecraft tutorial",
+    "source": "https://gpawebdevs.com/2025/christian/",
+    "width": 639,
+    "height": 495
+  },
+  "stick": {
+    "file": "assets/screenshots/sticks.webp",
+    "credit": "Minecraft",
+    "source": "https://www.minecraft.net/en-us/article/taking-inventory--stick",
+    "width": 748,
+    "height": 421
+  },
+  "woodpick": {
+    "file": "assets/screenshots/woodpick.webp",
+    "credit": "Sportskeeda",
+    "source": "https://www.sportskeeda.com/minecraft/how-to-make-pickaxe-minecraft",
+    "width": 800,
+    "height": 450
+  },
+  "stonepick": {
+    "file": "assets/screenshots/stonepick.webp",
+    "credit": "Deltia's Gaming",
+    "source": "https://deltiasgaming.com/how-to-craft-and-use-pickaxe-in-minecraft/",
+    "width": 800,
+    "height": 450
+  },
+  "torch": {
+    "file": "assets/screenshots/torch.webp",
+    "credit": "Beebom",
+    "source": "https://beebom.com/how-make-minecraft-torch/",
+    "width": 962,
+    "height": 750
+  },
+  "bed": {
+    "file": "assets/screenshots/bedrecipe.webp",
+    "credit": "Minecraft",
+    "source": "https://www.minecraft.net/en-us/article/spawning-and-dying",
+    "width": 915,
+    "height": 481
+  },
+  "furnace": {
+    "file": "assets/screenshots/furnacerecipe.webp",
+    "credit": "ScalaCube",
+    "source": "https://scalacube.com/blog/minecraft/how-to-make-a-furnace-in-minecraft",
+    "width": 1130,
+    "height": 613
+  },
+  "chest": {
+    "file": "assets/screenshots/chest.webp",
+    "credit": "Alfa Beta Juega",
+    "source": "https://alfabetajuega.com/guia/minecraft-guia-trucos-secretos/como-hacer-un-cofre",
+    "width": 1200,
+    "height": 665
+  },
+  "sword": {
+    "file": "assets/screenshots/swordexample.webp",
+    "credit": "TechTudo",
+    "source": "https://www.techtudo.com.br/noticias/2015/07/como-ativar-o-sistema-classico-de-crafting-nos-consoles-em-minecraft.ghtml",
+    "width": 984,
+    "height": 552
+  },
+  "bread": {
+    "file": "assets/screenshots/bread.webp",
+    "credit": "Alfa Beta Juega",
+    "source": "https://alfabetajuega.com/guia/minecraft-guia-trucos-secretos/como-hacer-pan",
+    "width": 1321,
+    "height": 631
+  },
+  "bucket": {
+    "file": "assets/screenshots/bucket.webp",
+    "credit": "Minecraft",
+    "source": "https://www.minecraft.net/en-us/article/taking-inventory-bucket",
+    "width": 748,
+    "height": 421
+  }
+};
 const menu = document.getElementById('recipe-menu');
 const body = document.getElementById('recipe-body');
 function icon(name) {
@@ -25,8 +111,12 @@ function renderRecipe(id) {
   const slots = recipe.slots.map(function (item) {
     return '<div class="craft-slot" aria-label="' + (item ? itemNames[item] : 'ช่องว่าง') + '">' + (item ? icon(item) : '') + '</div>';
   }).join('');
+  const shot = recipeScreenshots[recipe.id];
+  const photo = '<figure class="recipe-photo"><a href="' + shot.file + '" target="_blank" rel="noopener noreferrer" aria-label="เปิดภาพสูตร ' + recipe.title + ' ขนาดใหญ่">' +
+    '<img src="' + shot.file + '" alt="ภาพหน้าจอเกมจริงแสดงสูตร ' + recipe.title + '" width="' + shot.width + '" height="' + shot.height + '" loading="eager" decoding="async"></a>' +
+    '<figcaption>ตัวอย่างจากเกมจริง · หน้าตาบน iPad อาจต่างกัน · ภาพ: <a href="' + shot.source + '" target="_blank" rel="noopener noreferrer">' + shot.credit + '</a></figcaption></figure>';
   body.innerHTML = '<div class="recipe-title"><div><h3>' + recipe.title + '</h3><p class="recipe-meta">' + recipe.note + '</p></div><span class="recipe-count">' + recipe.qty + '</span></div>' +
-    '<div class="recipe-visual"><div class="craft-grid" role="img" aria-label="ตัวอย่างการจัดสูตร: ' + recipe.ingredients + '">' + slots + '</div>' +
+    photo + '<div class="recipe-visual"><div class="craft-grid" role="img" aria-label="ตัวอย่างการจัดสูตร: ' + recipe.ingredients + '">' + slots + '</div>' +
     '<span class="recipe-equals" aria-hidden="true">=</span><div class="output-slot" role="img" aria-label="ผลลัพธ์: ' + recipe.title + '">' + icon(recipe.output) + '</div></div>' +
     '<p class="recipe-ingredients"><strong>วัตถุดิบ:</strong> ' + recipe.ingredients + '</p>';
 }

@@ -82,3 +82,43 @@ a{color:inherit}button,input{font:inherit}button{cursor:pointer}img{max-width:10
 .sprout:before,.sprout:after{content:"";width:15px;height:7px;background:#b6d77c;position:absolute;left:-12px;top:7px;box-shadow:3px 10px #92be5c}
 .sprout:after{left:2px;top:12px;box-shadow:-3px 10px #92be5c}
 @media(max-width:480px){.farm-diagram{gap:4px;padding:12px}.farm-tile{min-height:82px;font-size:.68rem}.sprout{height:28px}}
+
+/* Real gameplay images are part of the reading experience. */
+::selection{background:#b8dbab;color:#173b2d}
+input{caret-color:var(--leaf)}
+.note{border:1px solid #e2cc9a;border-radius:10px}
+.note.green{border-color:#bdd8b7}
+.note.red{border-color:#eac1b5}
+.game-shot{margin:24px 0 28px;min-width:0}
+.shot-link{display:block;border-radius:12px;overflow:hidden;background:#26372b}
+.shot-link img{display:block;width:100%;height:auto}
+.game-shot figcaption{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:9px 2px 0;color:#4d6553;font-size:.875rem;line-height:1.55}
+.game-shot figcaption a,.recipe-photo figcaption a,.photo-credit a{text-decoration:underline;text-underline-offset:.18em}
+.shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.shot-grid .game-shot{margin:20px 0 24px}
+.shot-grid .shot-link img{aspect-ratio:16/10;object-fit:contain;background:#1c2b21}
+.photo-credit{font-size:.875rem;color:#4d6553;margin-top:-10px}
+.recipe-photo{margin:18px 0 12px}
+.recipe-photo>a{display:block;background:#26372b;border-radius:10px;overflow:hidden}
+.recipe-photo img{width:100%;height:auto;max-height:420px;object-fit:contain;display:block}
+.recipe-photo figcaption{font-size:.875rem;color:#4d6553;padding:8px 2px;line-height:1.55}
+.mob{display:block;padding:0;overflow:hidden}
+.mob>a{display:block;background:#26372b}
+.mob-shot{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.mob-copy{padding:18px}
+.mob-copy h3{margin-bottom:8px}
+.details-list .game-shot{margin:16px 0 0;max-width:680px}
+.details-list .game-shot figcaption{padding-bottom:0}
+.hero-caption{text-decoration:none}
+.hero-caption:hover{text-decoration:underline}
+@media(max-width:600px){
+  .game-shot figcaption{display:block}
+  .game-shot figcaption span{display:block}
+  .shot-grid{grid-template-columns:1fr;gap:0}
+  .shot-grid .game-shot{margin:14px 0}
+  .mob-shot{max-height:240px}
+}
+.more-touch{border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 16px;margin:18px 0 24px}
+.more-touch summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--forest)}
+.more-touch summary::marker{color:var(--leaf)}
+.more-touch .game-shot{margin:0 0 18px}
