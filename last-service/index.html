@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#070d10">
+  <meta name="description" content="A playable 3D survival horror story. The last train is empty. Something on the station PA is learning your voice.">
+  <title>Last Service · North Coast Rail</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23080c0d' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23f2472e' d='M15 6h6L11 34H5zm11 0h6L22 34h-6z'/%3E%3C/svg%3E">
+</head>
+<body data-mode="loading">
+  <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="rail" viewBox="0 0 48 32"><path d="M0 26 13 5h8L8 26zm13 0L26 5h8L21 26zm13 0L39 5h8L34 26z" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="headset" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 1 1 18 0v3M6 13H3v6h3zm12 0h3v6h-3z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M5 4h15v16H5zM9 4v16m3-11h5m-5 4h4M3 8h3m-3 7h3"/></symbol>
+    <symbol id="flash" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></symbol>
+    <symbol id="walk" viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="m4 12 3-5h5l5 5h4m-9-5-3 7 6 2 2 6m-8-8-3 5H2"/></symbol>
+  </defs></svg>
+  <canvas id="world" aria-label="Last Service, a 3D survival horror game"></canvas>
+  <div id="vignette"></div><div id="damage"></div><div id="fader"></div>
+  <main id="home" hidden>
+    <div id="menu">
+      <div class="brand"><svg><use href="#rail"/></svg>North Coast Rail</div>
+      <h1 aria-label="Last Service"><canvas id="title" width="1080" height="770"></canvas></h1>
+      <nav>
+        <button id="continue" hidden>Continue<svg><use href="#arrow"/></svg></button>
+        <button id="start" class="primary">New game<svg><use href="#arrow"/></svg></button>
+        <button id="how">How to play</button>
+        <button id="settings">Settings</button>
+      </nav>
+    </div>
+    <div class="corner"><button class="icon" id="sound" aria-label="Toggle sound"><svg><use href="#volume"/></svg></button>
+      <button class="icon" id="expand" aria-label="Toggle fullscreen"><svg><use href="#full"/></svg></button></div>
+    <div id="headphones"><svg><use href="#headset"/></svg>Headphones recommended</div>
+  </main>
+  <div id="hud" hidden>
+    <div id="goal"><small id="where"></small><div id="objective"></div></div>
+    <div class="corner"><button class="icon" id="journal" aria-label="Journal"><svg><use href="#book"/></svg></button>
+      <button class="icon" id="pauseBtn" aria-label="Pause"><svg><use href="#pause"/></svg></button></div>
+    <div id="markers"></div><div id="reticle"></div>
+    <button id="interact" hidden></button>
+    <div id="status"><div id="hp"></div><div id="stamina"><i></i></div><div id="charge"></div></div>
+    <div id="hint"></div><div id="notice"></div>
+    <div id="touch"><div id="stick"><div></div></div>
+      <button id="rush" aria-label="Sprint"><svg><use href="#walk"/></svg></button>
+      <button id="pulse" aria-label="Flash"><svg><use href="#flash"/></svg></button></div>
+  </div>
+  <div id="cinema" hidden><button id="skip">Skip <kbd>Space</kbd></button></div>
+  <div id="sub" hidden aria-live="polite"></div>
+  <div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true" aria-label="Menu"></section></div>
+  <div id="loader"><svg><use href="#rail"/></svg><span>Arriving at Salt Bay</span><i></i></div>
+  <script type="module" src="game.js"></script>
+</body></html>
