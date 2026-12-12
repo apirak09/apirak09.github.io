@@ -27,7 +27,7 @@ Includes chase sequences, sudden sounds and simulated flashes. Settings offer re
 
 ## Run locally
 
-The entire game is in this directory. It requires WebGL 2 and a modern browser. No build step or third-party service is needed. From the repository root, run
+The entire game is in this directory. It runs in a modern browser. WebGL 2 gives the best quality. Browsers without WebGL 2 automatically render the same 3D geometry in software at a reduced resolution. No build step or third-party service is needed. From the repository root, run
 
 ```sh
 python3 -m http.server 8000
@@ -41,6 +41,7 @@ Open [the local game](http://localhost:8000/last-service/). Loading the HTML dir
 - `station.js` builds the six sets, props, lights and collision bounds.
 - `cast.js` builds the articulated characters and their motion.
 - `engine.js` handles geometry batching, lighting, fog, weather and planar reflections.
+- `software.js` provides a CPU rasterizer with depth testing, near-plane clipping and perspective-correct station signs.
 - `scenes.js` contains the shot lists and dialogue.
 - `puzzles.js` contains the gate, power routing, valve and signal puzzles.
 - `sound.js` handles the Web Audio score and effects.

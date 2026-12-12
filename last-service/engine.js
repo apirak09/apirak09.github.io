@@ -1,5 +1,6 @@
 // A small forward renderer. Coordinates are in metres. The track runs toward -Z.
 import * as T from './three.js'
+import {SoftwareRenderer} from './software.js'
 export const {sin,cos,abs,PI,hypot,min,max}=Math
 export const clamp=(x,a=0,b=1)=>max(a,min(b,x)), mix=(a,b,t)=>a+(b-a)*t
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -196,8 +197,8 @@ export function label(s,bg='#101f25',fg='#e2dfce',ratio=4,extra=''){
 export class Renderer{
   constructor(canvas){
     let gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})
-    if(!gl)throw new Error('WebGL 2 is required. Enable hardware acceleration and reload.')
-    this.gl=new T.WebGLRenderer({canvas,context:gl,antialias:false,alpha:false})
+    this.software=!gl
+    this.gl=gl?new T.WebGLRenderer({canvas,context:gl,antialias:false,alpha:false}):new SoftwareRenderer(canvas)
     this.scene=new T.Scene();this.cam=new T.PerspectiveCamera(63,1,.046,120)
     this.mirror=this.cam.clone()
     this.rt=new T.WebGLRenderTarget(600,320,{minFilter:T.LinearFilter})
@@ -275,6 +276,7 @@ export class Renderer{
   resize(){
     let w=innerWidth,h=innerHeight
     let scale=min(devicePixelRatio,1.6,Math.sqrt((this.level===1?1530000:this.level===2?2950000:640000)/(w*h)))
+    if(this.software)scale=min(scale,Math.sqrt([118000,274000,470000][this.level]/(w*h)))
     scale*=this.scale
     this.cam.aspect=w/h;this.cam.updateProjectionMatrix()
     this.gl.setPixelRatio(scale);this.gl.setSize(w,h,false);this.gl.getDrawingBufferSize(this.u.screen.value)
@@ -296,6 +298,7 @@ export class Renderer{
       if(l){u.bulbPos.value[j].copy(l.p);u.bulbCol.value[j].copy(l.color).multiplyScalar(l.strength*l.f)}
       else u.bulbCol.value[j].setScalar(0)
     }
+    if(this.software)return g.render(this)
     r.copy(c);r.position.y*=-1
     let dir=c.getWorldDirection(temp);dir.y*=-1
     r.lookAt(dir.add(r.position))
