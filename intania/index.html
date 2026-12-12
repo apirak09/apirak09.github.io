@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Intania Walk · Chula Engineering</title>
+<meta name="theme-color" content="#89293a">
+<meta name="description" content="A little 3D walk around Chulalongkorn University's Faculty of Engineering. Find five keepsake stamps under the pink trumpet trees.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<body>
+<canvas id="view" aria-label="Campus walk"></canvas>
+<div id="load"><div>Intania Walk</div><small>Opening the campus…</small></div>
+<div id="hud">
+<header><div id="badge"></div><div><h1>Chula Engineering</h1><div id="sub"><span id="skyIcon"></span><span id="clock">08:00</span><i></i><span id="place">Intania</span></div></div></header>
+<nav>
+<button id="map" aria-label="Campus map" title="Campus map (M)"></button>
+<button id="book" aria-label="Stamp journal" title="Stamp journal (J)"><span></span><b id="num">0 / 5</b></button>
+<button id="music" title="Sound"></button>
+<button id="pause" aria-label="Pause" title="Pause (Esc)"></button>
+</nav>
+<div id="tip"></div>
+<div id="guide"></div>
+<button id="act"></button>
+<div id="hint"></div>
+<div id="stick"><div></div></div>
+<button id="jump" aria-label="Jump"></button>
+</div>
+<div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="title"><button id="close" aria-label="Close"></button><div id="panel"></div></section></div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
