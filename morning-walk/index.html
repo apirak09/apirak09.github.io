@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f3">
+<title>เดินเช้ากับพ่อ • สวนกันตรงไหนบ้าง</title>
+<meta name="description" content="เดินตามพ่อกับนาย A บนแผนที่จำลอง ดูเวลาที่ทั้งคู่สวนกันและจุดที่แต่ละคนเดินกลับ">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173e34;--muted:#506b5e;--green:#12644d;--paper:#faf9f3;--blue:#125fc6;--orange:#ca4813}
+body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.5 'Noto Sans Thai','Leelawadee UI',Tahoma,sans-serif}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;background:none;padding:0}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #e58726;outline-offset:3px}
+svg{display:block}button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1272px;width:93%;margin:0 auto}
+header,.brand,.people,.who,.ctl,.play,.clockline,.topline,.small,.event{display:flex;align-items:center}
+header{height:86px;justify-content:space-between}
+.brand{gap:12px}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.7px}#logo{width:52px}
+.people{gap:26px;font-size:20px;font-weight:700}.who{gap:7px}.who svg{width:41px;height:41px}.dad{color:var(--blue)}.a{color:var(--orange)}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(375px,1fr);gap:0 clamp(32px,4.5vw,74px);grid-template-rows:auto auto 1fr;align-items:start}
+.map{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;grid-row:1/4;grid-column:1;align-self:stretch;background:#c4dfa0;min-height:clamp(660px,78vh,796px)}
+.map:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #154b3621;pointer-events:none}
+#view{position:absolute;width:100%;height:100%;inset:0}
+#view text{font-family:inherit;font-weight:700}
+#view .tag{cursor:pointer;outline:none}
+.tag:focus-visible rect,.tag:hover rect{stroke:var(--green);stroke-width:4}
+#view .hint{fill:#4a6451;font-size:23px}
+#view .title{fill:#193e34;font-size:25px}
+#view .jump{font-size:23px;fill:#fff}
+.clockline{gap:8px;color:var(--muted);font-weight:600;font-size:17px}
+.clockline svg{width:21px;height:21px}
+.time{padding-top:6px}
+#clock{display:block;font:bold clamp(74px,6.6vw,94px)/1.11 Arial,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:5px 0 12px}
+h2{font-size:clamp(25px,2.15vw,32px);line-height:1.45;letter-spacing:-.5px}
+#sub{font-size:18px;color:var(--muted);line-height:1.55;min-height:1.55em;margin-top:3px}
+.seek{position:relative;height:38px;margin:14px 0 0;display:flex;align-items:center}
+input{appearance:none;-webkit-appearance:none;width:100%;height:38px;z-index:2;margin:0;background:transparent;position:absolute}
+input::-webkit-slider-thumb{appearance:none;background:var(--green);height:22px;width:22px;border:3px solid white;box-shadow:0 1px 5px #163c3d57;border-radius:50%}
+input::-moz-range-thumb{background:var(--green);height:16px;width:16px;border:3px solid white;border-radius:50%}
+.rail{margin:0 11px;flex:1;height:7px;border-radius:9px;background:linear-gradient(90deg,var(--green) var(--done,0%),#d8e2d7 0);position:relative}
+.tick{width:5px;height:5px;background:#fafafa;box-shadow:0 0 0 1px #668372;position:absolute;top:1px;transform:translateX(-50%);border-radius:100%}
+.ends{display:flex;justify-content:space-between;font:bold 15px/1 Arial;color:var(--muted)}
+.ctl{gap:12px;margin:18px 0 24px}.ctl button{height:56px;border-radius:17px;display:flex;align-items:center;justify-content:center;transition:background .16s}
+.small{background:#e9eee5;width:64px;font-size:20px;font-weight:700}
+.play{flex:1;background:var(--green);color:white;font-size:21px;font-weight:700;gap:9px}
+.play svg{fill:currentColor;stroke-width:1}
+.play:hover{background:#0b4d3a}.small:hover,.event:hover{background:#e2eddd}
+.chapters{border-top:1px solid #cedacc;padding-top:20px}
+h3{font-size:20px;margin:0 0 10px}.event{width:100%;border-radius:12px;min-height:43px;padding:6px 13px;gap:13px;text-align:left;position:relative;font-size:17px;font-weight:600}
+.event time{font:600 17px/1.25 Arial,sans-serif;letter-spacing:.01em}
+.event:after{content:'';display:block;width:7px;height:7px;border-right:2px solid #749085;border-top:2px solid #749085;transform:rotate(45deg);margin-left:auto}
+.event i{width:11px;height:11px;flex:none;background:var(--c);border-radius:100%;box-shadow:0 0 0 3px var(--paper);z-index:1}
+.event:not(:last-child):before{content:'';height:100%;width:2px;left:17.5px;top:50%;position:absolute;background:#d6e0d3}
+.event[aria-current]{background:#dfedda;color:#10583f;font-weight:700}
+.event[aria-current] i{box-shadow:0 0 0 3px white,0 0 0 5px #abcbb1}
+footer{display:flex;align-items:flex-start;gap:8px;justify-content:center;font-size:15px;color:var(--muted);margin:21px 0 24px}
+footer svg{width:19px;height:19px;flex:none;margin-top:2px}
+@media(min-width:901px) and (max-height:860px){
+header{height:68px}.map{min-height:630px}#clock{font-size:75px;margin:1px 0 7px}.ctl{margin:10px 0 15px}.seek{margin-top:9px}.chapters{padding-top:13px}.event{min-height:40px}footer{margin:13px 0}.time{padding:0}
+}
+@media(max-width:1050px) and (min-width:901px){.wrap{width:95%}main{gap:0 24px;grid-template-columns:1.27fr 1fr}}
+@media(max-width:900px){
+.wrap{width:min(94%,620px)}header{height:68px}.brand{gap:6px}h1{font-size:23px}#logo{width:38px}.people{font-size:17px;gap:14px}.who{gap:4px}.who svg{width:32px;height:32px}
+main{display:flex;flex-direction:column;align-items:stretch}.map{min-height:0;order:2;height:clamp(360px,min(110vw,52svh),610px);border-radius:21px}
+.time{order:1;padding:0;display:flex;justify-content:center;align-items:center;gap:15px;margin:0 0 9px}.clockline{font-size:15px;gap:4px}.clockline svg{width:17px}
+#clock{font-size:clamp(48px,14vw,66px);margin:0}.control{order:3;padding-top:12px;text-align:center}.chapters{order:4;padding-top:18px}
+h2{font-size:24px}#sub{font-size:17px;margin:0}.seek{margin-top:3px;height:34px}.ctl{margin:12px 0 18px}.ctl button{height:52px}.event{min-height:48px}
+}
+@media(max-width:480px){
+header{height:56px}h1{font-size:20px}.people{font-size:16px;gap:10px}.who svg{width:28px;height:28px}#logo{width:33px}.time{gap:10px}.map{height:clamp(332px,min(113vw,50svh),535px)}
+}
+@media(max-width:375px){
+h1{font-size:18px}.people{gap:6px}.who svg{width:24px}.clockline{font-size:14px}.time{gap:6px}.clockline svg{display:none}
+#sub{font-size:15px}.event{font-size:16px;gap:9px}.event time{font-size:16px}
+}
+@media(max-height:730px) and (max-width:600px){
+header{height:46px}.time{margin:0 0 5px}#clock{font-size:44px}.control{padding-top:7px}.ctl{margin-top:9px}.map{height:min(49svh,108vw);min-height:294px}h2{font-size:21px}.seek{margin:0;height:29px}
+}
+@media(max-width:355px){h2{font-size:20px}#sub{font-size:14px}.event{padding-right:8px;gap:8px;font-size:15px}}
+@media(min-width:901px) and (max-width:1100px){#sub{font-size:16px}.map{max-height:calc(100vw * .79);align-self:center;height:100%}}
+@media(max-height:480px) and (min-width:600px) and (max-width:900px){.wrap{width:95%;max-width:none}header{height:46px}main{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}.time{display:block;grid-column:2;grid-row:1;margin:0}.map{height:calc(100svh - 54px);min-height:280px;grid-row:1/3;grid-column:1}.control{grid-row:2;grid-column:2;text-align:left;padding:0}.chapters{grid-column:1/-1}#clock{font-size:44px}.clockline{font-size:14px}h2{font-size:20px}#sub{font-size:15px}.ctl{margin:12px 0 0}.ctl button{height:45px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand">
+<svg id="logo" viewBox="0 0 56 50" aria-hidden="true"><g stroke="#e9972b" stroke-width="3.4" stroke-linecap="round"><path d="M28 3v5M10 11l4 4M46 11l-4 4M3 27h5M48 27h5"/></g><circle cx="28" cy="28" r="15" fill="#ffba3c"/><path d="M1 32Q16 18 43 43Q24 44 1 32" fill="#227b55"/><path d="M26 31Q43 20 56 30L45 40Z" fill="#74ae55" stroke="#faf9f3" stroke-width="2"/><path d="M7 39q16 0 25 7Q18 50 7 39" fill="#70ac51"/></svg>
+<h1>เดินเช้ากับพ่อ</h1>
+</div>
+<div class="people"><div class="who dad"><svg id="dadIcon" viewBox="0 0 50 50" aria-hidden="true"></svg>พ่อ</div><div class="who a"><svg id="aIcon" viewBox="0 0 50 50" aria-hidden="true"></svg>นาย A</div></div>
+</header>
+<main>
+<div class="map">
+<svg id="view" viewBox="0 0 660 760" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="แผนที่จำลองเส้นทางเดิน แตะป้ายเพื่อดูเหตุการณ์">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a8dfe9"/><stop offset=".75" stop-color="#fff0be"/></linearGradient>
+<linearGradient id="land" x2=".2" y2="1"><stop stop-color="#c7e69b"/><stop offset=".55" stop-color="#b4db87"/><stop offset="1" stop-color="#9dce7c"/></linearGradient>
+<linearGradient id="water" x2=".2" y2="1"><stop stop-color="#67c6c0"/><stop offset="1" stop-color="#a6e2cd"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#fffce0"/><stop offset="1" stop-color="#fff6c5" stop-opacity="0"/></radialGradient>
+<g id="cloud" fill="#fffdf0"><path d="M0 0Q0-10 16-10Q20-27 39-21Q57-42 79-15Q97-18 104-6Q122-7 124 0Z"/></g>
+<g id="tree">
+<ellipse rx="46" ry="12" cy="2" cx="8" fill="#437c46" opacity=".23"/>
+<path fill="#377d50" d="M-33-39Q-55-57-30-83C-26-133 21-137 30-88Q57-61 38-40Q15-20-33-39"/>
+<path fill="#62a64b" d="M-36-47Q-54-63-30-86C-21-136 20-130 29-87Q43-57 13-47Q-9-29-36-47"/>
+<path fill="#9ac958" d="M-31-81Q-20-142 18-112Q25-99 6-96Q-3-75-31-81"/>
+<path fill="none" stroke="#705636" stroke-width="7" stroke-linecap="round" d="M0 0v-68m0 28L-19-60m19 9 16-21"/>
+<path d="M-21-84l6-8M22-59l6-9" stroke="#cee66c" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g id="tall">
+<ellipse rx="31" ry="9" cx="6" cy="2" fill="#407c43" opacity=".25"/>
+<path d="M0-146C27-145 49-8 0-18C-46-10-28-143 0-146" fill="#398259"/>
+<path d="M0-146Q12-142 12-92Q11-42-23-51Q-27-124 0-146" fill="#70b065"/>
+<path stroke="#645538" fill="none" stroke-width="6" stroke-linecap="round" d="M0 0v-87m0 48-13-18m13-8 11-18"/>
+</g>
+<g id="bush">
+<path d="M-45 0Q-50-26-27-23Q-17-53 9-36Q32-43 30-20Q49-19 46 0Z" fill="#408755"/>
+<path d="M-43-7Q-47-28-26-23Q-14-54 9-36Q25-40 27-28Q1-32-2-11Q-13-20-18-7Z" fill="#71b44f"/>
+<path d="M-22-21l-6 2M8-23l-4 4M-6-30l-7 3" stroke="#afcf5d" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g id="flowers"><path d="M0 0l-6-11M4 1l3-16m4 16 9-9" stroke="#619944" stroke-width="3"/><g fill="#fffbea"><circle cx="-6" cy="-11" r="5"/><circle cx="20" cy="-8" r="5"/></g><circle cx="7" cy="-15" r="6" fill="#ffba36"/><circle cx="7" cy="-15" r="2.3" fill="#f38127"/></g>
+<g id="bench">
+<ellipse cx="4" cy="4" rx="63" ry="12" fill="#538d48" opacity=".35"/>
+<path d="M-39 0l-4-53m81 53 5-53m-82 39-4 16m83-16 4 16" fill="none" stroke="#3a6049" stroke-width="6" stroke-linecap="round"/>
+<path d="M-51-23H51L57-12H-57Z" fill="#ffd083"/><rect x="-57" y="-12" width="114" height="6" rx="2" fill="#a66936"/>
+<rect x="-55" y="-49" width="110" height="12" rx="3" fill="#cb7c39"/><rect x="-54" y="-35" width="108" height="10" rx="2" fill="#df9349"/>
+</g>
+<g id="home">
+<ellipse cy="2" rx="87" ry="14" fill="#427640" opacity=".25"/>
+<path d="M-56 0v-62L-9-96 61-56V0Z" fill="#f2ca87"/>
+<path d="M-57 0v-61l40-35 38 35V0Z" fill="#fff2c7"/>
+<path d="M-18-107H32L73-58H18Z" fill="#c35832"/>
+<path d="M-25-102H32L65-65H14Z" fill="#ed8050"/>
+<path d="M-65-57l47-47 45 47" fill="none" stroke="#ae4a2b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-65-61l47-47 45 47" fill="none" stroke="#ed7744" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-34" y="-44" width="30" height="44" rx="3" fill="#8c583a"/><circle cx="-12" cy="-21" r="3" fill="#ffd77b"/>
+<circle cx="-18" cy="-64" r="10" fill="#6d9b98" stroke="#dfae74" stroke-width="4"/>
+<path d="M30-42H52V-18H30Z" fill="#659d9d" stroke="#fff2c8" stroke-width="4"/><path d="M41-42v24M30-30h22" stroke="#fff2c8" stroke-width="3"/>
+<use href="#bush" transform="translate(50 2) scale(.66)"/><use href="#flowers" transform="translate(41 6) scale(.8)"/>
+</g>
+<g id="duck"><ellipse cy="3" rx="19" ry="3.5" fill="#438f87" opacity=".45"/><path d="M-16-8Q-12 9 9 1Q20-6 7-9Q-4-5-16-8" fill="#fffcdf"/><circle cx="9" cy="-12" r="7" fill="#fffce4"/><path d="M14-14l10 3-10 3" fill="#f48a2e"/><circle cx="10" cy="-14" r="1.6" fill="#3f4034"/></g>
+</defs>
+<rect x="-600" y="-200" width="1900" height="1050" fill="url(#land)"/>
+<rect x="-600" y="-320" width="1900" height="291" fill="#a8dfe9"/>
+<rect x="-600" y="-30" width="1900" height="190" fill="url(#sky)"/>
+<circle cx="465" cy="71" r="125" fill="url(#light)"/><circle cx="465" cy="71" r="43" fill="#ffcf5a"/><circle cx="465" cy="71" r="37" fill="#ffdf74"/>
+<use href="#cloud" transform="translate(23 54) scale(1.2)"/><use href="#cloud" transform="translate(710 58)"/><use href="#cloud" transform="translate(387 81) scale(.63)"/><use href="#cloud" transform="translate(531 45) scale(.82)"/>
+<g transform="translate(112 46) scale(.92)" stroke="#54796f" stroke-width="3" stroke-linecap="round" fill="none"><path d="M208 46q9-1 14 7 6-10 15-11m13-8q7 0 10 5 4-8 12-8m11 25q6 0 10 5 4-7 9-7"/></g>
+<path d="M-600 159V85L-115 70Q-27 136 80 83T300 96Q388 119 508 82T740 79H1300V162Z" fill="#94c7a2"/>
+<path d="M-600 167V89Q-90 37 93 114Q190 148 286 109T472 116Q583 72 644 112T980 78L1300 80V169Z" fill="#71b284"/>
+<path d="M-600 149Q-146 81 121 137T481 136Q622 116 780 144T1300 120V400H-600Z" fill="#c3e399"/>
+<path d="M-300 292Q85 99 397 181T1000 166V367Q667 285 415 345T-300 391Z" fill="#d0e8a0"/>
+<path d="M-300 620Q-16 508 254 598T1000 554V772H-300Z" fill="#b7da84"/>
+<path d="M-300 672Q30 582 280 689T1000 630V850H-300Z" fill="#9ecf78"/>
+<g id="meadow"></g>
+<g id="grove"></g>
+<g transform="translate(134 482)">
+<path id="pond" d="M-197-40C-134-103-31-43 71-56S184-3 125 24S-160 66-201 16Z" fill="url(#water)" stroke="#e4e9a6" stroke-width="10"/>
+<path d="M-155-55Q-97-72-10-53T112-43" stroke="#63b4a7" stroke-width="5" fill="none"/>
+<path d="M-77-33h47m46 12h13m-52 47h53m48-29h31M-92 0h16" stroke="#e0f5df" stroke-width="4" stroke-linecap="round"/>
+<use href="#duck" transform="translate(40 2) scale(1.25)"/><use href="#duck" transform="translate(-8 -7) scale(.73)"/><use href="#duck" transform="translate(-45 4) scale(.68)"/>
+<path d="M-95 48q-3-26-21-36l28 19-1-42 12 41 25-14-14 30M98 40l7-29 6 23 21-25-9 26" fill="#438b50"/>
+</g>
+<g id="near"></g>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<defs><path id="track"/></defs>
+<use href="#track" stroke="#7baa63" stroke-width="71"/>
+<use href="#track" stroke="#fdf1c2" stroke-width="66"/>
+<use href="#track" stroke="#e4b679" stroke-width="57"/>
+<use href="#track" stroke="#f7d89c" stroke-width="52"/>
+<use href="#track" stroke="#fff9da" stroke-width="4" stroke-dasharray="12 14"/>
+</g>
+<g id="trails" stroke-linecap="round" stroke-width="7" fill="none" opacity=".73">
+<use href="#track" id="dadTrail" stroke="#1464cb"/>
+<use href="#track" id="aTrail" stroke="#e85c18"/>
+</g>
+<g id="labels"></g>
+<g id="actors"></g>
+</svg>
+</div>
+<section class="time" aria-label="เวลาในการเดิน">
+<div class="clockline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>เวลาจำลอง</div>
+<time id="clock" role="timer">06:00:30</time>
+</section>
+<section class="control" aria-label="ควบคุมการเดิน">
+<div aria-live="polite" aria-atomic="true"><h2 id="headline">นาย A เดินเข้ามาในภาพ</h2><p id="sub">ผ่านจุดกลับตัวของพ่อ มุ่งหน้าไปทางบ้าน</p></div>
+<div class="seek">
+<div class="rail" id="rail"></div>
+<input id="seek" type="range" min="0" max="2970" step="1" value="0" aria-label="เลื่อนดูเวลาที่ต้องการ">
+</div>
+<div class="ends"><span>06:00:30</span><span>06:50:00</span></div>
+<div class="ctl">
+<button class="small" id="reset" aria-label="ย้อนกลับไปเริ่มต้น" title="ย้อนกลับไปเริ่มต้น"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7"/></svg></button>
+<button class="play" id="play"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 3L21 12 6 21Z"/></svg><span id="action">เริ่มเดิน</span></button>
+<button class="small" id="speed" title="เปลี่ยนความเร็วการเล่น" aria-label="เปลี่ยนความเร็วการเล่น">1×</button>
+</div>
+</section>
+<section class="chapters">
+<h3>เลือกดูแต่ละช่วง</h3>
+<div id="events"></div>
+</section>
+</main>
+<footer><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.3"/></svg><span>ภาพจำลองนี้สมมติว่าทั้งคู่เดินเร็วเท่ากันตลอดทาง ไม่หยุดพัก และนาย A กลับตัวครั้งเดียวระหว่างที่สวนกัน</span></footer>
+</div>
+<script>
+'use strict';
+const road = "M 119 194 C 198 194 293 181 311 220 C 325 245 250 271 289 307 C 322 337 396 231 437 286 C 469 329 452 504 452 694";
+const $=id=>document.getElementById(id);
+const svg=(name,attrs,parent)=>{
+ const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const key in attrs)el.setAttribute(key,attrs[key]);
+ parent.appendChild(el);return el;
+};
+const track=$('track');
+track.setAttribute('d',road);
+const length=track.getTotalLength();
+const pos=m=>track.getPointAtLength(length*(1-m/1200));
+let seed=31;
+function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<365;i++){
+ const x=rand()*1160-250,y=160+rand()*625;
+ svg('path',{d:i%4?'M0 0h9':'M0 0l-4-6m9 6 2-7',stroke:i%3?'#7abd62':'#f2f5b8','stroke-width':3,'stroke-linecap':'round',opacity:.56,transform:'translate('+x+' '+y+') scale('+(.5+rand()*.8)+')'},$('meadow'));
+}
+function plant(type,places,layer='grove'){
+ for(const [x,y,s=1] of places)svg('use',{href:'#'+type,transform:'translate('+x+' '+y+') scale('+s+')'},$(layer));
+}
+for(const x of [-320,-200,-110,725,820,944]){
+ for(let y=195;y<=830;y+=105)plant(rand()<.4?'tall':'tree',[[x+rand()*60,y,.9+rand()*.55]]);
+}
+plant('tall',[[23,186,.87],[63,175,.57],[630,174,.75],[585,191,.57],[550,176,.39],[13,365,1.13],[655,340,1.23],[605,323,.85],[543,489,.73],[640,559,1.14],[35,664,1.1],[622,690,.9]]);
+plant('tree',[[-15,240,1.24],[663,235,1.19],[528,246,.92],[562,332,.78],[626,420,1.16],[683,472,1.1],[577,527,.94],[676,584,.83],[56,424,1.05],[-9,443,.86],[100,377,.56],[51,736,1.19],[119,708,.92],[675,758,1.14]]);
+plant('bench',[[558,398,.82],[342,511,.75]]);
+plant('bush',[[4,251],[40,220,.6],[210,226,.48],[477,230,.7],[588,250,.8],[649,263,.98],[598,336,.68],[689,428,1.3],[635,459,.81],[552,462,.5],[661,547],[537,559,.62],[15,421,.9],[86,431,.64],[128,433,.45],[63,587,.88],[27,619,.86],[142,663,.55],[358,562,.55],[644,677,1.15]]);
+plant('flowers',[[53,231],[210,242,.74],[394,192],[571,264],[511,339],[608,428],[513,473],[618,575],[315,456],[260,521],[352,565,.84],[125,440],[99,649],[166,652],[384,723],[556,741]]);
+plant('home',[[559,696,.95]],'near');
+plant('bush',[[-8,550,1.25],[82,556,.67],[135,559,.54],[703,731,1.25],[10,735,1.05],[82,755,1.22],[159,767,.88],[248,785,1.18],[626,779,1.17],[716,794,1.59]],'near');
+plant('flowers',[[59,558],[141,569,.85],[189,545,.7],[37,746],[164,736],[607,709],[667,764]],'near');
+const blue='#1464cb',orange='#ce4813',green='#16664f';
+const events=[
+ [0,'นาย A เข้ามาในภาพ',orange,'นาย A เดินเข้ามาในภาพ','ผ่านจุดกลับตัวของพ่อ มุ่งหน้าไปทางบ้าน'],
+ [270,'พ่อเริ่มเดิน',blue,'พ่อเริ่มเดินจากบ้าน','พ่อกับนาย A กำลังเดินเข้าหากัน'],
+ [810,'สวนกันครั้งแรก',green,'พ่อกับนาย A สวนกันครั้งแรก','พ่อเดินขาไป ห่างจากบ้าน 480 เมตร'],
+ [1200,'นาย A กลับตัว',orange,'นาย A กลับตัวตรงนี้','ก่อนถึงบ้านพ่อประมาณ 133 เมตร'],
+ [1620,'พ่อกลับตัว',blue,'พ่อถึงจุดกลับตัว','พ่อหันกลับ เดินไปทางบ้าน'],
+ [2010,'สวนกันครั้งที่สอง',green,'พ่อกับนาย A สวนกันอีกครั้ง','พ่อเดินขากลับ ห่างจากบ้านประมาณ 853 เมตร'],
+ [2970,'พ่อกลับถึงบ้าน',blue,'พ่อกลับถึงบ้านแล้ว','นาย A กลับตัวห่างจากบ้านราว 133 เมตร']
+];
+const END=events[events.length-1][0];
+const fmt=t=>{
+ const sec=30+Math.floor(t);
+ return '06:'+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+};
+const buttons=events.map(([t,label,color],i)=>{
+ const b=document.createElement('button');
+ b.className='event';b.style.setProperty('--c',color);
+ b.innerHTML='<i></i><time>'+fmt(t)+'</time><span>'+label+'</span>';
+ b.onclick=()=>jump(i,true);$('events').appendChild(b);
+ if(t>0&&t<END){const dot=document.createElement('i');dot.className='tick';dot.style.left=(t/END*100)+'%';$('rail').appendChild(dot)}
+ return b;
+});
+const marks=[];
+function mark(m,event,x,y,w,label,info='',color=green){
+ const p=pos(m),h=event===3?111:info?84:54,anchor=Math.max(x+12,Math.min(x+w-12,p.x));
+ const g=svg('g',{class:'tag',role:'button',tabindex:0,'aria-label':label+' '+info+' '+fmt(events[event][0])},$('labels'));
+ svg('path',{d:'M'+p.x+' '+p.y+' L'+anchor+' '+y,stroke:color,'stroke-width':3.5,'stroke-dasharray':'6 5',fill:'none'},g);
+ const circle=svg('circle',{cx:p.x,cy:p.y,r:12,fill:color,stroke:'#fffdf3','stroke-width':5},g);
+ svg('rect',{x,y:y-h/2+5,width:w,height:h,rx:18,fill:'#487339',opacity:.18},g);
+ const box=svg('rect',{x,y:y-h/2,width:w,height:h,rx:18,fill:'#fffef5',stroke:color,'stroke-width':event===3?3:0},g);
+ const center=x+w/2;
+ let title=svg('text',{x:center,y:y+(event===3?-23:info?-6:9),'text-anchor':'middle',class:'title'},g);
+ title.textContent=label;title.style.fill=color;
+ if(event===3)svg('text',{x:center,y:y+9,'text-anchor':'middle',fill:orange,'font-size':24},g).textContent='06:20:30 น.';
+ if(info)svg('text',{x:center,y:y+(event===3?39:26),'text-anchor':'middle',class:'hint'},g).textContent=info;
+ g.onclick=()=>jump(event,false);
+ g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();jump(event,false)}};
+ marks.push({event,box,circle});
+}
+mark(1200,4,164,36,223,'จุดกลับตัวของพ่อ','',blue);
+mark(853+1/3,5,34,279,191,'สวนครั้งที่ 2','06:34 น.');
+mark(480,2,169,393,200,'สวนครั้งที่ 1','06:14 น.');
+mark(133+1/3,3,109,595,269,'นาย A กลับตัว','ก่อนถึงบ้าน 133 ม.',orange);
+mark(0,1,206,698,175,'บ้านพ่อ','',blue);
+function portrait(dad){
+ const main=dad?'#1878df':'#f56522',dark=dad?'#13498c':'#b54117';
+ return '<path d="M-12 1 Q-18-15-6-18 Q14-21 14-6 L16-1 13 0 Q13 12 4 12H-5L-6 18H-14Z" fill="#ffbd81"/>'+
+ '<path d="M-13 5Q-22-15-5-19L10-17 14-9Q0-12-4 1L-7 6Z" fill="'+(dad?'#616671':'#382d2b')+'"/>'+
+ '<circle cx="-6" cy="2" r="4.5" fill="#f6ad71"/><circle cx="8" cy="-2" r="1.9" fill="#202e33"/>'+
+ '<path d="M7 5q2 3 6 0" fill="none" stroke="#874532" stroke-width="1.6" stroke-linecap="round"/>'+
+ '<path d="M-17-10Q-15-25-1-24 10-24 14-11Z" fill="'+main+'"/>'+
+ '<path d="M-16-11L15-12 20-10" stroke="'+dark+'" fill="none" stroke-width="4.8" stroke-linecap="round"/>'+
+ '<path d="M-11-16Q-8-21-4-21" fill="none" stroke="#fff" opacity=".6" stroke-width="2.5" stroke-linecap="round"/>';
+}
+function walker(dad){
+ const color=dad?blue:orange,shirt=dad?'#2b8df1':'#ff792f',shade=dad?'#1255a5':'#bd4017',tag=dad?'พ่อ':'นาย A';
+ $(dad?'dadIcon':'aIcon').innerHTML='<circle cx="25" cy="25" r="25" fill="'+(dad?'#d3e6f8':'#fce0c6')+'"/><g transform="translate(25 27) scale(.9)">'+portrait(dad)+'<path d="M-22 16Q-7 5 8 16L13 22Q-4 30-18 20Z" fill="'+shirt+'"/></g>';
+ const g=svg('g',{},$('actors'));
+ const leg=(shade)=>'<g class="leg"><path d="M0 0L1 14 0 24" stroke="'+shade+'" stroke-width="10"/><path d="M-3 24h9l4 3H-4" fill="#fff" stroke="#193e48" stroke-width="2.8"/></g>';
+ const arm=(c)=>'<g class="arm"><path d="M0 0l2 12 9 7" stroke="#f5a86a" stroke-width="8"/><path d="M0 0l2 9" stroke="'+c+'" stroke-width="11"/></g>';
+ g.innerHTML='<ellipse cx="0" cy="1" rx="21" ry="6" fill="#634421" opacity=".23"/>'+
+ '<g class="body" stroke-linecap="round" stroke-linejoin="round">'+
+ leg('#243948')+leg('#344e67')+arm(shade)+
+ '<path d="M-12-25Q-12-56 0-56Q12-57 12-25Z" fill="'+shirt+'" stroke="'+shade+'" stroke-width="2"/>'+
+ '<path d="M-10-31H10" stroke="#fff" stroke-width="3" opacity=".8"/>'+arm(shirt)+
+ '<g transform="translate(3 -65) scale(.9)">'+portrait(dad)+'</g></g>'+
+ '<g class="name"><rect x="'+(dad?-28:-44)+'" y="-122" width="'+(dad?56:88)+'" height="36" rx="16" fill="'+color+'" stroke="white" stroke-width="2"/><text class="jump" text-anchor="middle" y="-96">'+tag+'</text></g>';
+ const body=g.querySelector('.body'),arms=g.querySelectorAll('.arm'),legs=g.querySelectorAll('.leg'),name=g.querySelector('.name');
+ return function(m,direction,t,walking,offset,fade){
+  g.style.display=fade<=0?'none':'';
+  if(fade<=0)return;
+  g.setAttribute('opacity',fade);
+  const p=pos(m),a=pos(m-24),b=pos(m+24);
+  const face=direction*(b.x-a.x>6?1:-1);
+  const phase=walking?Math.sin(t*.12):.13;
+  const lift=walking?-Math.abs(phase)*2:0;
+  g.setAttribute('transform','translate('+(p.x+offset)+' '+p.y+')');
+  name.setAttribute('transform','translate('+(dad?-offset*.05:offset*.54)+' '+Math.max(0,191-p.y)+')');
+  body.setAttribute('transform','translate(0 '+lift+') scale('+face+' 1)');
+  for(let i=0;i<2;i++){
+   let swing=phase*(i?-1:1);
+   legs[i].setAttribute('transform','translate(0 -27) rotate('+(swing*32)+')');
+   arms[i].setAttribute('transform','translate(-4 -48) rotate('+(-swing*41+25)+')');
+  }
+ };
+}
+const drawDad=walker(true),drawA=walker(false);
+let time=0,playing=false,rate=1,hold=0,previous=-1,lastMessage='',raf=0,lastFrame=0;
+function trail(id,m,direction,elapsed){
+ const from=m-direction*Math.min(elapsed*8/9,110);
+ const start=length*(1-Math.max(m,from)/1200);
+ const size=length*Math.abs(m-from)/1200;
+ const node=$(id);
+ node.style.display=size>1?'':'none';
+ node.setAttribute('stroke-dasharray',size+' '+(length+5));
+ node.setAttribute('stroke-dashoffset',-start);
+}
+function draw(){
+ const t=time;
+ const current=events.reduce((n,e,i)=>t>=e[0]?i:n,0);
+ const since=t-events[current][0],exact=since<1;
+ const clock=fmt(t);
+ $('clock').textContent=clock;$('clock').dateTime=clock;
+ $('seek').value=Math.floor(t);$('seek').setAttribute('aria-valuetext',clock);
+ $('rail').style.setProperty('--done',t/END*100+'%');
+ if(current!==previous){
+  buttons.forEach((b,i)=>i===current?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  previous=current;
+ }
+ let [, , ,title,desc]=events[current];
+ if(since>48){
+  if(current===0){title='นาย A เดินมาทางบ้านพ่อ';desc='พ่อจะเริ่มเดินเวลา 06:05 น.'}
+  if(current===2){title='ทั้งคู่เดินห่างกันออกไป';desc='พ่อเดินต่อ ส่วนนาย A เดินไปทางบ้านพ่อ'}
+  if(current===3){title='ทั้งคู่เดินไปทางเดียวกัน';desc='นาย A เดินตามหลังพ่อ'}
+  if(current===4){title='ทั้งคู่กำลังเดินเข้าหากัน';desc='พ่อเดินกลับ ส่วนนาย A เดินขึ้นไปทางโค้ง'}
+  if(current===5){title='พ่อกำลังเดินกลับบ้าน';desc=t<2400?'นาย A เดินต่อไปทางจุดกลับตัวของพ่อ':'นาย A เดินพ้นเส้นทางของพ่อแล้ว'}
+ }
+ if(lastMessage!==title+desc){$('headline').textContent=title;$('sub').textContent=desc;lastMessage=title+desc}
+ for(const {event,box,circle} of marks){
+  const active=(event===current||event===1&&current===6||event===4&&current===0)&&(since<48||exact);
+  box.setAttribute('stroke-width',active?4:event===3?3:0);circle.setAttribute('r',active?17:12);
+ }
+ // Seconds since 06:00:30. Distances are measured from the house in metres.
+ const father=(1350-Math.abs(Math.max(t,270)-1620))*8/9;
+ const other=(150+Math.abs(t-1200))*8/9;
+ // Keep both walkers visible in separate lanes as they pass.
+ const sep=Math.max(0,Math.min(1,1.7-Math.abs(other-father)/110));
+ trail('dadTrail',father,t<1620?1:-1,t<1620?Math.max(0,t-270):t-1620);
+ trail('aTrail',other,t<1200?-1:1,t<1200?t:t<2400?t-1200:0);
+ drawDad(father,t<1620?1:-1,t-270,t>270&&t<END,-(7+sep*23),1);
+ drawA(other,t<1200?-1:1,t,true,7+sep*23,Math.max(0,Math.min(1,(2400-t)/26)));
+}
+function updateControl(){
+ $('symbol').setAttribute('d',playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3L21 12 6 21Z');
+ $('action').textContent=playing?'หยุดชั่วคราว':time===0?'เริ่มเดิน':time>=END?'ดูอีกครั้ง':'เดินต่อ';
+}
+function pause(){playing=false;cancelAnimationFrame(raf);updateControl()}
+function step(now){
+ if(!playing)return;
+ const dt=Math.max(0,Math.min((now-lastFrame)/1000,.15));lastFrame=now;
+ if(hold>0)hold-=dt;
+ else{
+  const next=events.find(e=>e[0]>time);
+  time=Math.min(END,time+dt*60*rate);
+  if(next&&time>=next[0]){time=next[0];hold=next[0]===1200?3.5:2.4}
+  draw();
+ }
+ if(time===END)pause();else raf=requestAnimationFrame(step);
+}
+function toggle(){
+ if(playing){pause();return}
+ if(time>=END){time=0;draw()}
+ hold=0;playing=true;lastFrame=performance.now();updateControl();raf=requestAnimationFrame(step);
+}
+function jump(i,scroll){
+ pause();hold=0;time=events[i][0];draw();updateControl();
+ if(scroll&&matchMedia('(max-width:900px)').matches)document.querySelector('main').scrollIntoView({block:'start'});
+}
+$('play').onclick=toggle;
+$('reset').onclick=()=>jump(0,false);
+$('speed').onclick=()=>{
+ rate=rate===1?2:rate===2 ? 0.5 : 1;
+ $('speed').textContent=rate+'×';$('speed').setAttribute('aria-label','ความเร็วการเล่น '+rate+' เท่า กดเพื่อเปลี่ยน');
+};
+$('seek').oninput=e=>{pause();hold=0;time=Number(e.target.value);draw();updateControl()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}
+});
+const fit=()=>{
+ const view=$('view'),ratio=view.clientWidth/view.clientHeight;
+ const width=Math.max(636,760*ratio),height=width/ratio;
+ view.setAttribute('viewBox',[(660-width)/2,(760-height)/2,width,height].join(' '));
+};
+new ResizeObserver(fit).observe($('view'));fit();draw();
+</script>
+</body>
+</html>
