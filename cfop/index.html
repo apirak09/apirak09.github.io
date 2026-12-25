@@ -72,9 +72,38 @@ aside.expand{overflow:auto}
 @media(max-width:780px){.grid a{font-size:12px}.views{left:3px;right:3px}.grid b{word-spacing:1px}}
 #sheet .grid{background:#fff;gap:0}
 .grid a{box-shadow:inset 0 0 0 .5px #deded7}
+#steps{width:min(1240px,91%);margin:22px auto 0;display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#steps a{display:grid;justify-items:center;padding:9px 3px;font-size:13px;font-weight:500;border-radius:12px}
+#steps canvas{width:55px;margin-bottom:6px}
+#steps a:hover,#steps a[aria-current]{background:#eaf0ff;color:var(--blue)}
+#steps a[aria-current]{box-shadow:inset 0 0 0 1px var(--blue)}
+body.basic main{padding-top:22px}
+body.basic #heading h1{font-size:clamp(32px,3.35vw,50px);line-height:1.35;letter-spacing:-.035em}
+body.basic #heading p{margin:6px 0}
+body.basic #lesson .formula{font-size:16px;word-spacing:1px}
+body.basic .stage{height:clamp(300px,40vh,435px)}
+body.basic .strip button.spin{font-style:italic}
+body.basic .player{padding:15px 20px}
+body.basic #lesson p{line-height:1.8}
+body.basic .strip button{min-width:28px}
+body.basic aside.expand .stage{height:auto}
+@media(min-width:781px){nav{gap:clamp(13px,2.15vw,35px)}}
+@media(max-width:960px){#steps a{font-size:11px}nav{font-size:13px}}
+@media(max-width:780px){
+ #steps{grid-template-columns:repeat(4,1fr);margin-top:12px;gap:2px}
+ #steps a{font-size:10px;padding:5px 0}
+ #steps canvas{width:35px;margin-bottom:2px}
+ body.basic main{padding-top:15px;gap:9px}
+ body.basic #heading h1{font-size:29px}
+ body.basic #heading p{font-size:14px}
+ body.basic .stage{height:clamp(255px,68vw,335px)}
+ body.basic .player{padding:12px}
+ body.basic .strip button{min-width:24px;font-size:13px}
+ nav{font-size:clamp(11px,3.2vw,14px);gap:3px}
+}
 </style>
 <header><div><a class="brand" href="#overview"><svg viewBox="0 0 36 40" fill="#254ee8"><path d="M18 1 34 10 18 19 2 10Z M1 12 17 21V39L1 30Z M35 12 19 21V39L35 30Z"/><path stroke="#faf9f5" stroke-width="2" d="m9 5 17 10v20M1 21l16 9 18-10"/></svg>Turnform</a><nav></nav><button class="guide" onclick="guide()" id="guide"></button></div></header>
-<section id="sheet" hidden></section><main><article><div id="heading"></div><section id="intro"><div id="list"></div><div class="links"><a class="primary" href="#cross">เริ่มฝึก Cross</a><a class="ghost" id="go"></a></div></section><section id="lesson"></section></article>
+<section id="steps" hidden></section><section id="sheet" hidden></section><main><article><div id="heading"></div><section id="intro"><div id="list"></div><div class="links"><a class="primary" href="#cross">เริ่มฝึก Cross</a><a class="ghost" id="go"></a></div></section><section id="lesson"></section></article>
 <aside><div class="stage"><canvas id="cube" aria-label="ลูกบาศก์สามมิติ ลากเพื่อเปลี่ยนมุมมอง"></canvas><div class="topbar"><small id="label"></small><div class="tools"><button class="round" id="resetView" title="คืนมุมมอง"></button><button class="round" id="expand" title="ขยายภาพ"></button></div></div><div class="views"></div></div>
 <div class="player"><div id="letters"></div><div class="links"><span id="status" aria-live="polite"></span><small id="count"></small></div><div id="caption"></div><input type="range" min="0" value="0" aria-label="เลื่อนจังหวะ"><div class="strip"></div><div class="controls"><button id="restart" title="เริ่มใหม่"></button><div class="tools"><button id="prev" title="ย้อนหนึ่งจังหวะ"></button><button class="play" title="เล่นหรือหยุด"></button><button id="next" title="ถัดไปหนึ่งจังหวะ"></button></div><select id="speed" aria-label="ความเร็ว"><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select></div><button id="nextStage" hidden></button></div></aside></main>
 <footer><span>TURNFORM &nbsp; / &nbsp; 3×3</span><a href="https://cubedojang.com" target="_blank" rel="noopener">CUBEDOJANG · ALGS ↗</a></footer>
@@ -101,9 +130,9 @@ function solved(){
  return a
 }
 function move(a,m,t=1){
- let wide='rl'.includes(m[0]),mid=m[0]=='M',f=mid?1:faces.indexOf(m[0].toUpperCase()),axis=f>>1,d=f%2?-1:1,angle=-d*Math.PI/2*(m[1]=="'"?-1:m[1]=='2'?2:1)*t
+ let wide='rl'.includes(m[0]),mid=m[0]=='M',f=m[0]==='y'?2:mid?1:faces.indexOf(m[0].toUpperCase()),axis=f>>1,d=f%2?-1:1,angle=-d*Math.PI/2*(m[1]=="'"?-1:m[1]=='2'?2:1)*t
  function turn(v){let r=rot(v,axis,angle);return t===1?r.map(Math.round):r}
- return a.map(o=>(mid?o.p[axis]===0:wide?o.p[axis]*d>=0:o.p[axis]===d)?{...o,p:turn(o.p),n:turn(o.n),axis,angle}:o)
+ return a.map(o=>(m[0]==='y'||(mid?o.p[axis]===0:wide?o.p[axis]*d>=0:o.p[axis]===d))?{...o,p:turn(o.p),n:turn(o.n),axis,angle}:o)
 }
 const run=(s,a=solved())=>tokens(s).reduce((b,m)=>move(b,m),a)
 const start=s=>run(reverse(s))
@@ -125,7 +154,7 @@ function draw(c,a,y=yaw,x=pitch,mode=-1){
  if(!w||!h)return
  let ratio=live?Math.min(devicePixelRatio,2.5):1
  if(live&&(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio))){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}
- let g=c.getContext('2d'),scale=live?Math.min(w*.18,h*.157):Math.min(w,h)*.193
+ let g=c.getContext('2d'),scale=live?Math.min(w*.18,h*(page===5?.138:.157)):Math.min(w,h)*.193
  g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h)
  g.translate(w/2,h*.493)
  if(live){g.save();g.translate(0,scale*2.02);g.scale(1,.155);let sh=g.createRadialGradient(0,0,0,0,0,scale*2);sh.addColorStop(0,'#1e396143');sh.addColorStop(1,'#29458000');g.fillStyle=sh;g.fillRect(-scale*2,-scale*2,4*scale,4*scale);g.restore()}
@@ -142,6 +171,7 @@ function draw(c,a,y=yaw,x=pitch,mode=-1){
  let tr=v=>angle?rot(v,axis,angle):v
  let pos=setup[o.id].p
  let col=colors[i],k=p.join()
+ if(mode>=10&&!basicVisible(o,mode-10))col='#c4ccd6'
  if(live&&focusMode&&!visiblePiece(o))col='#c4ccd6'
  if(mode===0&&!(dot(pos,pos)==1||pos[1]==-1&&dot(pos,pos)==2)||mode===1&&pos[1]===1||mode===2&&i!==2||mode===4&&!['1,-1,1','1,0,1'].includes(pos.join())&&dot(pos,pos)>1)col='#c8d0dc'
  if(!seen.has(k)&&live&&a.some(t=>t.angle&&Math.abs(Math.sin(2*t.angle))>.001)){
@@ -201,7 +231,7 @@ const crossTips=['ขอบขาว–เขียวอยู่เหนื�
 function modal(title,body){
  pause();$('dialog h3').textContent=title;$('#body').innerHTML=body;$('dialog').showModal()
 }
-function guide(){modal('วิธีอ่านสูตร','<p>มองตรงเข้าหาด้านที่จะหมุนเสมอ ถือกลางขาวไว้ล่าง เขียวอยู่หน้า ส้มอยู่ขวา</p><p><b>R</b> ขวา　 <b>L</b> ซ้าย　 <b>U</b> บน<br><b>D</b> ล่าง　 <b>F</b> หน้า　 <b>B</b> หลัง</p><p><b>R</b> ตามเข็ม 90° · <b>R′</b> ทวนเข็ม 90°<br><b>R2</b> ครึ่งรอบ 180° หมุนทางไหนก็ได้</p><p><b>r / l</b> หมุนด้านขวา / ซ้ายพร้อมชั้นกลาง ส่วน <b>M</b> หมุนเฉพาะชั้นกลางในทิศเดียวกับ L (ด้านหน้าเคลื่อนลง) เครื่องหมาย ′ กลับทิศเสมอ</p><p>เช่น R U R′ ให้หมุนขวาตามเข็ม ต่อด้วยบนตามเข็ม แล้วคืนขวาทวนเข็ม การลากภาพเปลี่ยนมุมกล้องเท่านั้น กดไอคอนลูกบาศก์เพื่อกลับมุมเริ่มต้น</p><p>แตะตัวอักษรเพื่อดูผลหลังหมุน ใช้ Space เล่นหรือหยุด และลูกศร ← → เดินทีละจังหวะ</p>')}
+function guide(){modal('วิธีอ่านสูตร','<p>มองตรงเข้าหาด้านที่จะหมุนเสมอ ถือกลางขาวไว้ล่าง เขียวอยู่หน้า ส้มอยู่ขวา</p><p><b>R</b> ขวา　 <b>L</b> ซ้าย　 <b>U</b> บน<br><b>D</b> ล่าง　 <b>F</b> หน้า　 <b>B</b> หลัง</p><p><b>R</b> ตามเข็ม 90° · <b>R′</b> ทวนเข็ม 90°<br><b>R2</b> ครึ่งรอบ 180° หมุนทางไหนก็ได้</p><p><b>r / l</b> หมุนด้านขวา / ซ้ายพร้อมชั้นกลาง ส่วน <b>M</b> หมุนเฉพาะชั้นกลางในทิศเดียวกับ L (ด้านหน้าเคลื่อนลง) เครื่องหมาย ′ กลับทิศเสมอ</p><p><b>y</b> หมุนทั้งลูกให้ด้านขวามาอยู่หน้า โดยคงด้านบนไว้ที่เดิม</p><p>เช่น R U R′ ให้หมุนขวาตามเข็ม ต่อด้วยบนตามเข็ม แล้วคืนขวาทวนเข็ม การลากภาพเปลี่ยนมุมกล้องเท่านั้น กดไอคอนลูกบาศก์เพื่อกลับมุมเริ่มต้น</p><p>แตะตัวอักษรเพื่อดูผลหลังหมุน ใช้ Space เล่นหรือหยุด และลูกศร ← → เดินทีละจังหวะ</p>')}
 let page=0,seq=[],states=[],pos=0,playing=false,raf,gen=0,which=0,library=false
 const slider=$('input'),play=$('.play')
 function pause(){
@@ -217,7 +247,7 @@ function sync(){
  ;[...bar.children].forEach((b,i)=>{b.className=i==pos?'active':i<pos?'passed':'';if(i===pos)bar.scrollLeft=0})
  paint(states[pos])
 }
-function jump(i){pause();pos=Math.max(0,Math.min(seq.length,i));sync();if(!page&&which<2)camera()}
+function jump(i){pause();pos=Math.max(0,Math.min(seq.length,i));sync();if(!page&&which<2||page===5&&which===1)camera()}
 function advance(dir=1){
  let end=pos+dir
  if(end<0||end>seq.length)return pause()
@@ -226,7 +256,7 @@ function advance(dir=1){
  if(gen!==id)return
  let k=Math.min(1,Math.max(0,(time-begin)/duration))
  if(k<1){let t=Math.min(1,k*1.22);paint(move(states[pos],m,t*t*(3-2*t)));raf=requestAnimationFrame(tick)}
- else{pos=end;sync();let resume=()=>{if(playing&&pos<seq.length)advance();else pause()};if((!page&&which===1&&Math.floor(pos/4)!==Math.floor((pos-dir)/4)&&pos<16)||((page===1||(!page&&which===0))&&pos===seq.length))follow(resume);else resume()}
+ else{pos=end;sync();let resume=()=>{if(playing&&pos<seq.length)advance();else pause()};if(page===5&&which===1&&pos===4)camera();if((!page&&which===1&&Math.floor(pos/4)!==Math.floor((pos-dir)/4)&&pos<16)||((page===1||(!page&&which===0))&&pos===seq.length))follow(resume);else resume()}
  }
  raf=requestAnimationFrame(tick)
 }
@@ -258,6 +288,7 @@ const faceOf=o=>[0,1,2,3,4,5].find(j=>dot(o.n,normal(j))===1)
 const caseName=(p,i)=>p===4?permNames[i]+' Perm':p===1?labels[i]:titles[p]+' '+String(i+1).padStart(2,'0')
 let focusMode=true
 function visiblePiece(o){
+ if(page===5)return basicVisible(o,which)
  const p=setup[o.id].p,n=dot(p,p),step=page||which+1
  if(n===1)return step>1||o.i!==2
  const edge=p[1]===-1&&n===2
@@ -270,11 +301,13 @@ function visiblePiece(o){
  return step===4||p[1]!==1||o.i===2
 }
 function camera(){
+ if(page===5)return view(-.63,which===1&&pos===seq.length?-.7:which<2||which>3?.68:.44)
  if(!page&&which===1)view(-2.33-Math.min(3,Math.floor(pos/4))*Math.PI/2,.53)
  else if((page===1||!page&&which===0)&&pos===seq.length)view(-.58,-.77)
  else view(-.63,(page||which+1)>=3?.77:.49)
 }
 function updateText(m){
+ if(page===5)return basicCaption(m)
  let end=!m,step=page||which+1
  $('#status').textContent=end?(page?'จบสูตร · ลองทำตามอีกครั้ง':'✓ '+titles[step]):m+'  ·  '+faceTH[m[0]]+' '+(m[1]=='2'?'ครึ่งรอบ 180°':m[1]=="'"?'ทวนเข็ม 90°':'ตามเข็ม 90°')
  let hint=''
@@ -344,11 +377,12 @@ function describe(p,i,a){
  const blocks=[4,0,5,1].filter(j=>new Set(a.filter(o=>o.p[1]===1&&faceOf(o)===j&&dot(o.p,o.p)===3).map(o=>o.i)).size===1).map(j=>faceTH[faces[j]])
  return (blocks.length?'มุมบนสองข้างมีสีเดียวกันที่ด้าน'+blocks.join(' · '):'ไม่มีด้านใดที่มุมบนทั้งสองเป็นสีเดียวกัน')+' เทียบแถบสีรอบภาพก่อนหมุน</p><p><b>มุม</b>　'+paths(3)+'</p><p><b>ขอบ</b>　'+paths(2)+'</p><p>ลูกศรแสดงผลรวมหลังจบสูตร ถ้าชั้นบนเรียงสีครบแต่ยังเหลื่อม ให้ใช้ U, U′ หรือ U2 จัดแนวสุดท้าย'
 }
+titles.push('Beginner');routes.push('beginner')
 $('nav').innerHTML=titles.map((s,i)=>'<a href="#'+routes[i]+'">'+s+'</a>').join('')
 $('#list').innerHTML=full.map((s,i)=>'<button class="row" onclick="showStage('+i+')"><strong>'+'CFOP'[i]+'</strong><canvas width="150" height="150"></canvas><span><b>'+s+'</b><i>'+subtitles[i+1]+'</i></span>'+icon('play')+'</button>').join('')
 all('.row canvas').forEach((c,i)=>draw(c,solved(),-.65,i===0?-.55:.55,i))
 $('#letters').innerHTML=[...'CFOP'].map((s,i)=>'<button onclick="showStage('+i+')">'+s+'</button>').join('')
-$('#nextStage').onclick=()=>showStage((which+1)%4)
+$('#nextStage').onclick=()=>{if(page===5)location.hash=which===7?'overview':'beginner/'+(which+2);else showStage((which+1)%4)}
 function showStage(i){
  history.replaceState(null,'','#overview/'+(i+1))
  lesson(0,i)
@@ -356,7 +390,7 @@ function showStage(i){
  play.click()
 }
 function views(){
- $('.views').innerHTML='<button onclick="view()">สามมิติ</button><button onclick="view(0,Math.PI/2)">ด้านบน</button><button onclick="view(0,-Math.PI/2)">ด้านล่าง</button>'+((page||which+1)<4?'<button class="'+(focusMode?'marked':'')+'" onclick="focusMode=!focusMode;views();paint()">'+(focusMode?'เปิดทุกสี':'เน้นชิ้นที่ฝึก')+'</button>':'')
+ $('.views').innerHTML='<button onclick="view()">สามมิติ</button><button onclick="view(0,Math.PI/2)">ด้านบน</button><button onclick="view(0,-Math.PI/2)">ด้านล่าง</button>'+((page||which+1)<4||page===5&&which<6?'<button class="'+(focusMode?'marked':'')+'" onclick="focusMode=!focusMode;views();paint()">'+(focusMode?'เปิดทุกสี':'เน้นชิ้นที่ฝึก')+'</button>':'')
 }
 function lesson(p,i){
  pause();which=i;pos=0;focusMode=true
@@ -396,12 +430,100 @@ function follow(done){
  }
  raf=requestAnimationFrame(step)
 }
+const twist="R' D' R D",repeat=(a,n)=>Array(n).fill(a).join(' ')
+const right="U R U' R' U' F' U F",left="U' L' U L U F U' F'"
+const beginner=[
+ ["F","R","B","L"],
+ ["F2","R2","B2","L2"],
+ Array(4).fill("R U R' U' y"),
+ Array(4).fill(right+" y"),
+ ["F R U R' U' F'"],
+ ["R U R' U R U2 R' U"],
+ ["U R U' L' U R' U' L"],
+ [repeat(twist,2),"U",repeat(twist,4),"U'"]
+]
+const beginnings=beginner.map((_,i)=>start(beginner.slice(i).flat().join(' ')))
+let leftDemo=false
+const basics=[
+ ['ดอกเดซี่','หาขอบขาวทั้ง 4 ชิ้น พาขึ้นมาล้อมชิ้นกลางสีเหลือง','ถือเหลืองไว้บน ขาวไว้ล่าง ชิ้นกลางมีสีเดียวและบอกสีของหน้านั้น ขอบมี 2 สี มุมมี 3 สี ตอนนี้ให้มองเฉพาะขอบที่มีขาว','ขอบที่อยู่ชั้นกลางให้หมุนด้านข้างหนึ่งครั้งเพื่อนำขาวขึ้นบน ถ้าปลายทางมีขาวอยู่แล้วให้หมุน U หลบก่อน ถ้าขาวอยู่ใต้ลูกให้หมุนด้านนั้นครึ่งรอบ ถ้าขาวหันข้างที่ชั้นบนหรือล่างให้ย้ายเข้าชั้นกลางก่อน','กลีบขาวครบ 4 กลีบรอบกลางเหลือง โดยยังไม่ต้องสนใจมุม'],
+ ['กากบาทขาว','ย้ายกลีบขาวลงล่าง โดยให้สีข้างตรงกับชิ้นกลาง','ดูสีอีกด้านของกลีบขาว หมุน U จนสีนั้นอยู่เหนือกลางสีเดียวกัน แล้วหมุนหน้านั้นครึ่งรอบ ทำทีละขอบจนครบสี่ด้าน','ตัวอย่างนี้สีข้างตรงกลางครบตั้งแต่เริ่ม จึงหมุนลงได้เลย ถ้ากากบาทขาวครบแต่สีข้างผิด ให้หมุนด้านที่ผิดครึ่งรอบกลับขึ้นบนแล้วจัดใหม่','ใต้ลูกเป็นกากบาทขาว และสีข้างทั้งสี่ตรงกลาง'],
+ ['มุมขาว','ใส่มุมขาวทีละชิ้นให้ชั้นล่างเต็ม','หามุมขาวที่ชั้นบน อีกสองสีบอกช่องเป้าหมาย เช่น ขาว–เขียว–ส้มอยู่ระหว่างกลางทั้งสามสี หันช่องนั้นมาขวาหน้าแล้วหมุน U ให้มุมอยู่เหนือช่อง','ทำ R U R′ U′ ครบชุดซ้ำจนมุมลงถูกทิศ อาจใช้ 1, 3 หรือ 5 รอบ ถ้ามุมติดชั้นล่างผิดช่อง ให้หันมุมนั้นมาขวาหน้าแล้วทำหนึ่งชุดเพื่อดึงขึ้น ตัวอย่างใช้หนึ่งรอบต่อมุมและหมุนทั้งลูกด้วย y เพื่อเปลี่ยนช่อง','หน้าขาวเต็ม และแถวล่างทุกด้านสีตรงกับกลาง'],
+ ['ขอบชั้นกลาง','หาขอบที่ไม่มีสีเหลือง แล้วใส่ช่องซ้ายหรือขวา','มองขอบชั้นบนที่ไม่มีเหลือง หมุน U ให้สีที่หันมาหาเราตรงกับกลางหน้า ดูสีที่หงายขึ้นว่าตรงกลางซ้ายหรือขวา แล้วเลือกสูตรฝั่งนั้น','ตัวอย่างใส่ทางขวาทั้งสี่ครั้ง แล้วใช้ y เปลี่ยนด้าน ถ้าหาขอบที่ไม่มีเหลืองบนชั้นบนไม่ได้ แต่ชั้นกลางยังผิด ให้ใช้สูตรใส่ขอบอื่นแทนชิ้นที่ติดอยู่ แล้วนำชิ้นที่หลุดขึ้นมาจัดใหม่','สองแถวล่างเรียงสีตรงกันรอบลูก'],
+ ['กากบาทเหลือง','พลิกขอบชั้นบนให้เหลืองหงายครบ 4 ชิ้น','มองเฉพาะขอบเหลือง ถ้าเป็นเส้น ให้จัดแนวนอนซ้าย–ขวาเหมือนตัวอย่าง แล้วทำสูตรหนึ่งรอบ ถ้าเป็นตัว L ให้ขอบเหลืองอยู่ทางซ้ายและหลัง ทำสูตรแล้วจัดเส้นใหม่','ถ้ามีเพียงจุดกลาง ให้ทำสูตรหนึ่งครั้งก่อนแล้วดูรูปใหม่ ทำซ้ำตามรูปที่เห็น ไม่ต้องสนใจสีมุม ถ้าเห็นกากบาทแล้วข้ามไปขั้นถัดไป','ขอบทั้งสี่หงายเหลือง สีข้างอาจยังเหลื่อมกัน'],
+ ['เรียงขอบเหลือง','จัดสีข้างของกากบาทให้ตรงกับชิ้นกลาง','ลองหมุน U ทีละจังหวะจนมีขอบตรงอย่างน้อยสองด้าน ถ้าตรงครบแล้วให้ข้าม ถ้าตรงสองด้านติดกัน ให้หมุนทั้งลูกจนด้านที่ตรงอยู่หลังและขวา แล้วทำสูตรเพื่อสลับขอบหน้าและซ้าย','ถ้าสองด้านที่ตรงอยู่ตรงข้ามกัน ให้ทำสูตรหนึ่งครั้ง จากนั้นลองหมุน U ให้ถูกสองด้านติดกันแล้วจัดไว้หลังกับขวาอีกครั้ง','ขอบชั้นบนตรงกับกลางครบทั้งสี่ด้าน'],
+ ['จัดตำแหน่งมุม','ให้มุมอยู่ระหว่างชิ้นกลางทั้งสามสีที่ตรงกัน','มุมเหลือง–เขียว–ส้มต้องอยู่ระหว่างกลางสามสีนี้ แม้เหลืองหันออกข้างก็ถือว่าถูกตำแหน่ง หันมุมที่ถูกมาขวาหน้าบน แล้วทำสูตรเพื่อวนอีกสามมุม','ถ้าไม่มีมุมถูกเลย ให้ทำจากด้านใดก็ได้หนึ่งครั้งแล้วหาใหม่ ถ้ามีมุมถูกหนึ่งชิ้น ให้คงชิ้นนั้นไว้ขวาหน้าบน ทำสูตรหนึ่งหรือสองครั้งจนทุกมุมถูกช่อง','ทั้งสี่มุมอยู่ถูกช่องแล้ว แม้บางชิ้นยังบิดผิดทิศ'],
+ ['พลิกมุมสุดท้าย','ทำให้เหลืองหงายทีละมุม แล้วจัดชั้นบนให้ตรง','วางมุมที่เหลืองยังไม่หงายไว้ขวาหน้าบน ทำ R′ D′ R D ให้ครบสี่จังหวะทุกครั้ง ทำซ้ำ 2 หรือ 4 รอบจนเหลืองหงาย แล้วหมุนเฉพาะ U เพื่อพามุมถัดมาที่เดิม','ชั้นล่างจะดูเหมือนพังชั่วคราว ห้ามหมุนทั้งลูกหรือแก้ชั้นล่างกลางทาง อย่าข้าม D ตัวสุดท้าย เมื่อครบทุกมุมจึงหมุน U, U′ หรือ U2 ให้ทุกสีตรงกลาง','สำเร็จแล้ว ลากดูทั้ง 6 หน้าเพื่อตรวจว่าทุกหน้าเป็นสีเดียวกัน']
+]
+const core=['','F2 · R2 · B2 · L2',"R U R' U'",right,beginner[4][0],beginner[5][0],beginner[6][0],twist]
+function basicVisible(o,i){
+ const p=setup[o.id].p,n=dot(p,p)
+ if(n===1)return true
+ if(i<2)return p[1]===-1&&n===2
+ if(i===2)return p[1]===-1
+ if(i===3)return p[1]<=0
+ if(i===4)return p[1]<=0||n===2&&o.i===2
+ if(i===5)return p[1]<=0||n===2
+ return true
+}
+function basicCaption(m){
+ let i=which,txt=basics[i][4]
+ if(m){
+ let j=Math.floor(pos/(i===2?5:9))
+ txt=[
+ ['พาขอบขาวจากซ้ายหน้าขึ้นบน','ยกกลีบที่สองขึ้นทางขวา','ยกกลีบที่สามขึ้นด้านหลัง','เติมกลีบสุดท้ายทางซ้าย'][pos],
+ 'ขาว–'+['เขียว','ส้ม','น้ำเงิน','แดง'][pos]+' · หมุนลงครึ่งรอบ',
+ 'มุมที่ '+(j+1)+' / 4 · '+(m==='y'?'หมุนทั้งลูก ให้ด้านขวามาอยู่หน้า':'ใส่มุมขาวลงช่องขวาหน้า'),
+ 'ขอบที่ '+(j+1)+' / 4 · '+(m==='y'?'หมุนทั้งลูก ให้ด้านขวามาอยู่หน้า':pos%9<4?'ขยับขอบไปทางขวา':'คืนมุมขาวพร้อมขอบชั้นกลาง'),
+ pos===0?'เริ่มจากเส้นเหลืองแนวนอน':pos===5?'คืนหน้าเพื่อปิดกากบาท':'ทำ R U R′ U′ ตรงกลางสูตร',
+ 'คงด้านที่ตรงไว้หลังและขวาตอนเริ่มสูตร',
+ 'มุมขวาหน้าบนอยู่ถูกช่องแล้ว วนอีกสามมุม',
+ pos===8?'หมุนเฉพาะชั้นบน พามุมถัดไปมาขวาหน้า':pos===25?'คืนชั้นบนให้สีข้างตรงกลาง':pos<8?'มุมแรก · ชุดที่ '+(1+Math.floor(pos/4))+' / 2':'มุมที่สอง · ชุดที่ '+(1+Math.floor((pos-9)/4))+' / 4'
+ ][i]
+ }
+ $('#status').textContent=!m?'✓ '+basics[i][0]:m==='y'?'y · หมุนทั้งลูกไปทางซ้าย':m+' · '+faceTH[m[0]]+' '+(m[1]==='2'?'ครึ่งรอบ':m[1]?"ทวนเข็ม 90°":"ตามเข็ม 90°")
+ $('#caption').textContent=leftDemo&&m?(pos<4?'ขอบเขียว–แดง · ขยับไปทางซ้าย':'ใส่ขอบพร้อมคืนมุมขาว'):txt
+ $('#nextStage').hidden=!!m
+ $('#nextStage').textContent=i===7?'เริ่มเรียน CFOP →':'ขั้นต่อไป · '+basics[i+1][0]+' →'
+}
+function beginnerLesson(i){
+ leftDemo=i===3&&location.hash.endsWith("/left")
+ which=i;pos=0;focusMode=i<6
+ $('#intro').hidden=true;$('#lesson').hidden=false;$('#letters').hidden=true
+ const [name,goal,how,trouble,check]=basics[i]
+ $('#heading').innerHTML='<div class="tag">BEGINNER METHOD　 /　0'+(i+1)+' OF 08</div><h1>'+name+'</h1><p>'+goal+'</p>'
+ $('#label').textContent='STEP 0'+(i+1)+' / 08'
+ $('#lesson').innerHTML='<div class="links"><a href="'+(i?'#beginner/'+i:'#overview')+'">← '+(i?'ขั้นก่อน':'CFOP')+'</a><a href="'+(i===7?'#overview':'#beginner/'+(i+2))+'">'+(i===7?'ต่อด้วย CFOP':'ขั้นถัดไป')+' →</a></div><h2>เริ่มยังไง</h2><p>'+how+'</p>'+(i===3?'<div class="formula">ขวา　'+right+'<br>ซ้าย　'+left+'</div>':i?'<div class="formula">'+core[i]+'</div>':'')+'<p>'+trouble+'</p><details open><summary>เช็กก่อนผ่านขั้นนี้</summary><p>'+check+'</p></details><details><summary>อ่านภาพและสูตร</summary><p>ภาพแสดงตัวอย่างต่อเนื่องลูกเดียวกัน ตำแหน่งเริ่มต้นของคุณอาจต่างออกไป สีเทาคือชิ้นที่ยังไม่ต้องสนใจ กดเปิดทุกสีเพื่อดูสีจริง</p><p>y หมุนทั้งลูกให้ด้านขวามาอยู่หน้า โดยคงเหลืองไว้บน ส่วนการลากภาพเปลี่ยนเฉพาะมุมกล้อง กดปุ่มรูปลูกบาศก์เพื่อกลับมุมเดิม</p></details>'
+ if(i===3){
+ const demoLink=leftDemo?'<a href="#beginner/4" class="ghost">กลับไปฝึกทางขวา</a>':'<a href="#beginner/4/left" class="ghost">ดูแอนิเมชันทางซ้าย ↗</a>'
+ $('#lesson .formula').insertAdjacentHTML('afterend','<div style="margin:18px 0">'+demoLink+'</div>')
+ if(leftDemo){
+ $('#label').textContent='STEP 04 · LEFT'
+ $('#lesson .formula').nextElementSibling.nextElementSibling.textContent='ตัวอย่างแยกสำหรับฝั่งซ้าย ขอบเขียว–แดงอยู่หน้าบน สีเขียวตรงกับกลางหน้า และสีแดงที่หงายอยู่ต้องลงทางซ้าย ทำตามแปดจังหวะแล้วตรวจสองชั้นล่าง'
+ }
+ }
+ seq=tokens(leftDemo?left:beginner[i].join(' '));states=[leftDemo?run(reverse(left),beginnings[4]):beginnings[i]]
+ seq.forEach(m=>states.push(move(states.at(-1),m)))
+ slider.max=seq.length
+ $('.strip').innerHTML=seq.map((m,j)=>'<button class="'+(m==='y'?'spin':'')+'" onclick="jump('+(j+1)+')">'+m+'</button>').join('')
+ $('#steps').innerHTML=basics.map(([title],k)=>'<a href="#beginner/'+(k+1)+'" '+(k===i?'aria-current="step"':'')+'><canvas width="140" height="140"></canvas><span>0'+(k+1)+' · '+title+'</span></a>').join('')
+ all('#steps canvas').forEach((c,k)=>draw(c,beginnings[k+1]||solved(),-.64,k===1||k===2?-.65:.65,10+k))
+ views();camera();sync()
+}
+
 let scrolls={}
 function route(){
  pause();$('aside').classList.remove('expand')
  if(!$('#sheet').hidden)scrolls[page]=scrollY
  let [slug,num]=location.hash.slice(1).split('/')
  page=Math.max(0,routes.indexOf(slug))
+ document.body.classList.toggle('basic',page===5)
+ $('#steps').hidden=page!==5
+ if(page===5){
+  all('nav a').forEach((a,i)=>a.classList.toggle('on',i===5))
+  $('#sheet').hidden=true;$('main').hidden=false
+  beginnerLesson(/^[1-8]$/.test(num)?Number(num)-1:0)
+  window.scrollTo(0,0);return
+ }
  let idx=Number(num)-1,has=Number.isInteger(idx)&&idx>=0&&idx<(page?banks[page].length:4)
  let browsing=!!page&&!has
  all('nav a').forEach((a,i)=>a.classList.toggle('on',i===page))
