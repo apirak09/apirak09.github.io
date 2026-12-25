@@ -1,0 +1,259 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnform — ฝึกรูบิค 3×3 ด้วย CFOP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#181918;font:16px 'DM Sans','Noto Sans Thai',sans-serif;--blue:#254ee8;--line:#deded7}button,a,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none;padding:0}button:hover,a:hover{color:var(--blue)}button:disabled{opacity:.35;cursor:default}svg{width:21px;height:21px;vertical-align:middle;flex:none}header{border-bottom:1px solid var(--line)}header>div,main,footer{width:min(1240px,91%);margin:auto}header>div,nav,.brand,.row,.tools,.controls,footer,.guide,.views,.topbar,.links{display:flex;align-items:center}header>div,footer,.topbar,.controls,.links{justify-content:space-between}header>div{height:82px}.brand{font-size:25px;font-weight:800;letter-spacing:-1.35px;gap:9px}.brand svg{width:36px;height:38px}nav{gap:clamp(18px,3vw,48px);height:100%;font-size:15px;font-weight:600}nav a{height:100%;display:grid;align-items:center;position:relative;color:#62635e}nav a.on{color:var(--blue)}nav a.on:after{content:"";height:3px;position:absolute;bottom:-1px;width:100%;background:currentColor}.guide{gap:9px;border:1px solid #cccfc9;padding:9px 15px;border-radius:30px;font-size:14px;font-weight:500}
+main{display:grid;grid-template-columns:39% 55%;justify-content:space-between;padding:clamp(36px,5vw,80px) 0;align-items:start}
+small,.tag,footer{font:600 12px ui-monospace,monospace;letter-spacing:1px}.tag{color:var(--blue);display:flex;align-items:center;gap:12px;margin:7px 0 23px}.tag:before{content:'';width:28px;height:2px;background:currentColor}
+h1{font-size:clamp(52px,5.65vw,87px);letter-spacing:-.065em;line-height:1;margin:0;font-weight:600}em{font-family:Georgia,'Times New Roman',serif;color:var(--blue);font-weight:400;letter-spacing:-.065em}p{color:#525451;line-height:1.8;margin:19px 0 30px;text-wrap:pretty}#list{border-top:1px solid var(--line)}.row{gap:18px;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}.row canvas{width:53px;height:54px}.row b{font-size:21px;letter-spacing:-.6px}.row span{flex:1}.row i{font-size:14px;display:block;color:#626460;font-style:normal;margin-top:2px}.row svg{margin-right:6px}.row:hover svg{transform:translateX(4px)}.row small{color:#83847e}
+.primary{background:var(--blue);color:white!important;padding:13px 23px;display:inline-flex;align-items:center;gap:22px;border-radius:30px;margin-top:26px;font-weight:600}.primary:hover,.play:hover{background:#1636bd}
+aside{position:sticky;top:16px;border:1px solid #d6dbe6;border-radius:24px;overflow:hidden;background:white}
+.stage{background:radial-gradient(#95abd54d .9px,transparent 1px) center/21px 21px,#eaf0fc;position:relative;height:clamp(385px,34vw,510px)}
+#cube{width:100%;height:100%;touch-action:none;cursor:grab}#cube:active{cursor:grabbing}.topbar,.views{position:absolute;left:22px;right:22px;top:20px;pointer-events:none}.topbar button,.views button{pointer-events:auto}.topbar small{display:flex;align-items:center;gap:8px;color:#375180}.topbar small:before{content:'';background:var(--blue);width:7px;height:7px;border-radius:50%}.tools{gap:9px}.round,.play{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;background:#ffffffce}.views{top:auto;bottom:16px;justify-content:center;gap:8px;font-size:13px;color:#53647f}.views button{padding:5px 12px;border-radius:20px;background:#ffffffac}
+.player{padding:22px 28px 23px}.controls{gap:10px}.play{background:var(--blue);color:white!important;width:50px;height:50px}.controls .tools{gap:19px}.controls>button,.controls select{width:66px}.controls>button{text-align:left}.controls select{font-size:14px;padding:6px;background:#f2f4f6;border-radius:9px}input{width:100%;accent-color:var(--blue);margin:14px 0;cursor:pointer;height:5px}.strip{display:flex;overflow:auto;gap:5px;scrollbar-width:thin;padding-bottom:6px}.strip button{border-radius:8px;background:#f3f4f7;padding:8px;min-width:36px;font-weight:600}.strip .active,.strip .active:hover{background:var(--blue);color:white}.strip .passed{color:#6879ae;background:#e8eefc}#status{font-size:14px;font-weight:500}#count{white-space:nowrap;color:#626771}footer{padding:22px 0;border-top:1px solid var(--line);color:#767872;font-size:11px}
+h2{font-size:23px;letter-spacing:-.6px;margin:22px 0 8px}h3{margin:0 0 8px}#lesson select{border:1px solid #c9cbc9;border-radius:10px;width:100%;padding:12px;font-weight:600;background:white}#lesson p{margin:10px 0 20px}#lesson .links{margin-top:16px;font-size:14px;color:var(--blue)}details{border-top:1px solid var(--line);padding:15px 0;line-height:1.75}summary{font-weight:600;cursor:pointer}details p{font-size:15px}dialog{border:0;border-radius:20px;width:min(600px,94vw);padding:26px;color:inherit}dialog::backdrop{background:#131a3080}dialog p{margin:10px 0 17px}dialog .round{background:#eee}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}#gallery button{background:#f2f5fb;border-radius:10px;padding:7px}#gallery canvas{width:100%;display:block}#gallery small{font-size:11px}aside:fullscreen{display:flex;flex-direction:column}aside:fullscreen .stage{flex:1;min-height:0}aside.expand{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column}aside.expand .stage{flex:1;min-height:0}
+@media(max-width:960px){main{grid-template-columns:42% 54%}.row{gap:9px}.row i{font-size:13px}.player{padding:16px}.guide{padding:8px}nav{gap:17px}}
+@media(max-width:780px){header>div{height:auto;flex-wrap:wrap;padding-top:14px}.brand{font-size:22px}.brand svg{width:30px}nav{order:3;width:100%;justify-content:space-between;height:51px;font-size:14px;gap:6px}.guide{padding:7px 12px;font-size:13px}main{display:flex;flex-direction:column;padding:25px 0;gap:19px}article{display:contents}aside{position:relative;top:0;width:100%;border-radius:18px}#intro,#lesson{width:100%;order:3}.tag{margin:0 0 10px;font-size:10px}h1{font-size:50px}p{font-size:15px;margin:10px 0 0}.stage{height:clamp(290px,78vw,390px)}.topbar{top:12px;left:14px;right:12px}.views{bottom:10px;font-size:12px}.player{padding:13px 15px}.play{width:42px;height:42px}.row{gap:16px}#status{font-size:13px}.strip button{padding:5px;min-width:32px}.strip{padding-bottom:2px}#lesson h2:first-child{margin-top:0}.topbar small{font-size:10px}footer{font-size:9px}}
+</style>
+<header><div><a class="brand" href="#overview"><svg viewBox="0 0 36 40" fill="#254ee8"><path d="M18 1 34 10 18 19 2 10Z M1 12 17 21V39L1 30Z M35 12 19 21V39L35 30Z"/><path stroke="#faf9f5" stroke-width="2" d="m9 5 17 10v20M1 21l16 9 18-10"/></svg>Turnform</a><nav></nav><button class="guide" onclick="guide()" id="guide"></button></div></header>
+<main><article><div id="heading"></div><section id="intro"><div id="list"></div><a class="primary" href="#cross">เริ่มฝึก Cross</a><details style="margin-top:24px"><summary>เริ่มจากวิธีมือใหม่ ต้องเปลี่ยนอะไรบ้าง?</summary><p>ถ้าแก้ทีละชั้นได้แล้ว ให้เริ่มจากทำกากบาทไว้ล่าง จากนั้นฝึกใส่มุมพร้อมขอบใน F2L แทนการใส่แยกทีละชั้น ส่วนชั้นสุดท้ายให้ฝึก OLL และ PLL อย่างละสองรอบก่อน</p><p>ตัวอย่างนี้ใช้ลูกที่จัดไว้ให้ฝึก 26 จังหวะ หลังจบ Cross จะเหลือ F2L คู่สุดท้าย บนลูกที่สุ่มจริงอาจต้องทำครบทั้งสี่คู่ แต่ละบทจะเริ่มจากตัวอย่างแยกกัน</p></details></section><section id="lesson"></section></article>
+<aside><div class="stage"><canvas id="cube" aria-label="ลูกบาศก์สามมิติ ลากเพื่อเปลี่ยนมุมมอง"></canvas><div class="topbar"><small id="label"></small><div class="tools"><button class="round" id="resetView" title="คืนมุมมอง"></button><button class="round" id="expand" title="ขยายภาพ"></button></div></div><div class="views"></div></div>
+<div class="player"><div class="links"><span id="status" aria-live="polite"></span><small id="count"></small></div><input type="range" min="0" value="0" aria-label="เลื่อนจังหวะ"><div class="strip"></div><div class="controls"><button id="restart" title="เริ่มใหม่"></button><div class="tools"><button id="prev" title="ย้อนหนึ่งจังหวะ"></button><button class="play" title="เล่นหรือหยุด"></button><button id="next" title="ถัดไปหนึ่งจังหวะ"></button></div><select id="speed" aria-label="ความเร็ว"><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select></div></div></aside></main>
+<footer><span>TURNFORM &nbsp; / &nbsp; 3×3</span><a href="https://jperm.net/3x3/cfop" target="_blank" rel="noopener">J PERM · CFOP ↗</a></footer>
+<dialog><div class="links"><h3></h3><button class="round" onclick="this.closest('dialog').close()" aria-label="ปิด">✕</button></div><div id="body"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const faces='RLUDFB', colors=['#ff902b','#fa483c','#ffda32','#fffefa','#14bf83','#3475f4']
+const unit=i=>[0,1,2].map(k=>k===i?1:0)
+const normal=i=>unit(i>>1).map(n=>i%2?-n:n)
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+const add=(a,b,t=1)=>a.map((v,i)=>v+t*b[i])
+function rot(v,i,a){
+ let u=v.slice(),j=(i+1)%3,k=(i+2)%3,c=Math.cos(a),s=Math.sin(a)
+ u[j]=c*v[j]-s*v[k];u[k]=s*v[j]+c*v[k];return u
+}
+const tokens=s=>s.trim().split(/\s+/).filter(Boolean)
+const inv=m=>m.endsWith('2')?m:m.length>1?m[0]:m+"'"
+const reverse=s=>tokens(s).reverse().map(inv).join(' ')
+function solved(){
+ let a=[]
+ for(let i=0;i<6;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+ let n=normal(i),p=add(add(n,unit(((i>>1)+1)%3),j),unit(((i>>1)+2)%3),k)
+ a.push({p,n,i,id:a.length})}
+ return a
+}
+function move(a,m,t=1){
+ let f=faces.indexOf(m[0]),axis=f>>1,d=f%2?-1:1,angle=-d*Math.PI/2*(m[1]=="'"?-1:m[1]=='2'?2:1)*t
+ function turn(v){let r=rot(v,axis,angle);return t===1?r.map(Math.round):r}
+ return a.map(o=>o.p[axis]===d?{...o,p:turn(o.p),n:turn(o.n),axis,angle}:o)
+}
+const run=(s,a=solved())=>tokens(s).reduce((b,m)=>move(b,m),a)
+const start=s=>run(reverse(s))
+const T="R U R' U' R' F R2 U' R' U' R U R' F'",Y="F R U' R' U' R U R' F' R U R' U' R' F R F'",Ua="R U' R U R U R U' R' U' R2",Ub=reverse(Ua)
+const S="R U R' U R U2 R'", A=reverse(S),bar="F R U R' U' F'",el=reverse(bar)
+const edges=[bar,el,bar+" U2 "+el]
+const corners=[S,A,"R U2 R' U' R U R' U' R U' R'","R U2 R2 U' R2 U' R2 U2 R","R U R' U' R' F R F'","F R' F' R U R U' R'","R2 D R' U2 R D' R' U2 R'"]
+corners.splice(4,3,el+" "+corners[4],corners[6],corners[2]+" "+A)
+const pll=[T,Y,Ua,Ub,Ua+" U "+Ua+" U'",Ua+" U2 "+Ub+" U2"]
+const f2=["U R U' R'","U' F' U F","R U R'","F' U' F","R U2 R' U' R U R'","R U' R' U R U' R'"]
+const cross=["F2","U R2","F R' F'","F2 R2 B2 L2"]
+const setup=solved()
+const extra=[["R U R'","R U' R'","F' U F","F' U' F","F' U F R U R'","F' U' F R U R'","F' U2 F R U R'","F' U2 F R U2 R'","R U R' F' U' F","R U' R' F' U' F","R U2 R' F' U2 F","R U R' U R U R'","R U' R' U R U R'","R U2 R' U R U R'","F' U F U R U R'","F' U' F U R U R'","R U2 R' U' R U R'","F' U2 F U' R U R'","F' U F U2 R U R'","R U R' F' U F R U R'","R U R' F' U' F R U R'","R U R' F' U2 F R U R'","R U' R' F' U2 F R U R'","R U R' U2 R U' R'","R U' R' U2 R U' R'","R U2 R' U2 R U' R'","R U R' U' F' U F","R U' R' U' F' U F","F' U' F U2 F' U F","F' U2 F U2 F' U F","R U' R' U F' U' F","R U2 R' U F' U' F","F' U2 F U F' U' F","F' U F U' F' U' F","R U' R' U2 F' U' F","R U2 R' F' U2 F U' R U R'","F' U F R U' R' U2 R U R'","R U' R' F' U F U2 F' U' F","R U2 R' U R U' R' U R U R'","R U2 R' F' U2 F R U R' U' R U R'","F' U2 F U' F' U2 F U' R U R'"],["R U R' U R U2 R'","R U2 R' U' R U' R'","R U2 R' U' R U R' U' R U' R'","R U2 R2 U' R2 U' R2 U2 R","F U R U' R' F' R U R' U' R' F R F'","R2 D R' U2 R D' R' U2 R'","R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R'","F R U R' U' F'","F U R U' R' F'","F R U R' U' F' R U R' U R U2 R'","F U R U' R' F' R U R' U R U2 R'","F R U R' U' F' R U2 R' U' R U' R'","F U R U' R' F' R U2 R' U' R U' R'","F R U R' U' F' R U2 R' U' R U R' U' R U' R'","F U R U' R' F' R U2 R' U' R U R' U' R U' R'","F R U R' U' F' R U2 R2 U' R2 U' R2 U2 R","F U R U' R' F' R U2 R2 U' R2 U' R2 U2 R","F R U R' U' F' F U R U' R' F' R U R' U' R' F R F'","F U R U' R' F' F U R U' R' F' R U R' U' R' F R F'","F U R U' R' F' R2 D R' U2 R D' R' U2 R'","F R U R' U' F' R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R'","F U R U' R' F' R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R'","R U R' U R U2 R' F R U R' U' F'","R U2 R' U' R U' R' F R U R' U' F'","R U2 R' U' R U R' U' R U' R' F R U R' U' F'","F U R U' R' F' R U R' U' R' F R F' F R U R' U' F'","R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R' F R U R' U' F'","R U R' U R U2 R' F U R U' R' F'","R U2 R' U' R U R' U' R U' R' F U R U' R' F'","R U2 R2 U' R2 U' R2 U2 R F U R U' R' F'","F U R U' R' F' R U R' U' R' F R F' F U R U' R' F'","R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R' F U R U' R' F'","F R U R' U' F' U R U R' U R U2 R'","F R U R' U' F' U' R U R' U R U2 R'","F U R U' R' F' U' R U R' U R U2 R'","F R U R' U' F' U2 R U R' U R U2 R'","F U R U' R' F' U2 R U R' U R U2 R'","F U R U' R' F' R U R' U R U2 R' R U R' U R U2 R'","F U R U' R' F' R U2 R2 U' R2 U' R2 U2 R R U R' U R U2 R'","R U R' U R U2 R' F R U R' U' F' R U R' U R U2 R'","R2 D R' U2 R D' R' U2 R' F R U R' U' F' R U R' U R U2 R'","R U R' U R U2 R' F U R U' R' F' R U R' U R U2 R'","R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R' F U R U' R' F' R U R' U R U2 R'","F U R U' R' F' F U R U' R' F' R U R' U R U2 R'","F U R U' R' F' U2 R U2 R' U' R U' R'","R U R' U R U2 R' F R U R' U' F' R U2 R' U' R U' R'","R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R' F U R U' R' F' R U2 R' U' R U R' U' R U' R'","F U R U' R' F' U2 R U2 R2 U' R2 U' R2 U2 R","F U R U' R' F' F U R U' R' F' R U R' U' R' F R F' R U2 R2 U' R2 U' R2 U2 R","F U R U' R' F' U F R U R' U' F'","F U R U' R' F' U' F R U R' U' F'","F R U R' U' F' U2 F U R U' R' F'","F U R U' R' F' U' F R U R' U' F' R U R' U R U2 R'","F U R U' R' F' U F R U R' U' F' R U2 R' U' R U' R'","F R U R' U' F' U2 F U R U' R' F' R U2 R' U' R U R' U' R U' R'","F R U R' U' F' U2 F U R U' R' F' R U2 R2 U' R2 U' R2 U2 R","F U R U' R' F' R U2 R' U' R U R' U' R U' R' R U2 R' U' R U' R' U' F R U R' U' F'"],["R U R' U' R' F R2 U' R' U' R U R' F'","F R U' R' U' R U R' F' R U R' U' R' F R F'","R U' R U R U R U' R' U' R2","R2 U R U R' U' R' U' R' U R'","F R U' R' U' R U R' F' R U R' U' R' F R F' R U R' U' R' F R2 U' R' U' R U R' F'","R U' R U R U R U' R' U' R2 R U R' U' R' F R2 U' R' U' R U R' F'","R2 U R U R' U' R' U' R' U R' R U R' U' R' F R2 U' R' U' R U R' F'","R U' R U R U R U' R' U' R2 F R U' R' U' R U R' F' R U R' U' R' F R F'","R U R' U' R' F R2 U' R' U' R U R' F' U R U R' U' R' F R2 U' R' U' R U R' F'","F R U' R' U' R U R' F' R U R' U' R' F R F' U R U R' U' R' F R2 U' R' U' R U R' F'","R U' R U R U R U' R' U' R2 U R U R' U' R' F R2 U' R' U' R U R' F'","R2 U R U R' U' R' U' R' U R' U R U R' U' R' F R2 U' R' U' R U R' F'","R U R' U' R' F R2 U' R' U' R U R' F' U' R U R' U' R' F R2 U' R' U' R U R' F'","R U' R U R U R U' R' U' R2 U' R U R' U' R' F R2 U' R' U' R U R' F'","R2 U R U R' U' R' U' R' U R' U' R U R' U' R' F R2 U' R' U' R U R' F'","R U' R U R U R U' R' U' R2 F R U' R' U' R U R' F' R U R' U' R' F R F' R U R' U' R' F R2 U' R' U' R U R' F'","R U' R U R U R U' R' U' R2 U F R U' R' U' R U R' F' R U R' U' R' F R F'","R2 U R U R' U' R' U' R' U R' U F R U' R' U' R U R' F' R U R' U' R' F R F'","F R U' R' U' R U R' F' R U R' U' R' F R F' U2 F R U' R' U' R U R' F' R U R' U' R' F R F'","R U' R U R U R U' R' U' R2 U2 F R U' R' U' R U R' F' R U R' U' R' F R F'","R U' R U R U R U' R' U' R2 U R U' R U R U R U' R' U' R2"]]
+const cube=$('#cube')
+let yaw=-.63,pitch=.51,frame=solved()
+function draw(c,a,y=yaw,x=pitch,mode=-1){
+ let live=c===cube,w=live?c.clientWidth:c.width,h=live?c.clientHeight:c.height
+ if(!w||!h)return
+ let ratio=live?Math.min(devicePixelRatio,2.5):1
+ if(live&&(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio))){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}
+ let g=c.getContext('2d'),scale=live?Math.min(w*.18,h*.157):Math.min(w,h)*.193
+ g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h)
+ g.translate(w/2,h*.493)
+ if(live){g.save();g.translate(0,scale*2.02);g.scale(1,.155);let sh=g.createRadialGradient(0,0,0,0,0,scale*2);sh.addColorStop(0,'#1e396143');sh.addColorStop(1,'#29458000');g.fillStyle=sh;g.fillRect(-scale*2,-scale*2,4*scale,4*scale);g.restore()}
+ let cam=v=>rot(rot(v,1,y),0,x)
+ const polys=[]
+ function panel(p,n,u,v,color,depth=0){
+ let N=cam(n),P=cam(add(p,n,.5))
+ if(N[2]<.0001)return
+ polys.push({P,N,u:cam(u),v:cam(v),color,z:P[2]+depth})
+ }
+ let seen=new Set()
+ for(let o of a){
+ let {p,n,i,axis,angle}=o
+ let tr=v=>angle?rot(v,axis,angle):v
+ let pos=setup[o.id].p
+ let col=colors[i],k=p.join()
+ if(mode===0&&!(dot(pos,pos)==1||pos[1]==-1&&dot(pos,pos)==2)||mode===1&&pos[1]===1||mode===2&&i!==2||mode===4&&!['1,-1,1','1,0,1'].includes(pos.join())&&dot(pos,pos)>1)col='#c8d0dc'
+ if(!seen.has(k)&&live&&a.some(t=>t.angle&&Math.abs(Math.sin(2*t.angle))>.001)){
+ seen.add(k)
+ for(let j=0;j<6;j++)panel(p,tr(normal(j)),tr(unit(((j>>1)+1)%3)),tr(unit(((j>>1)+2)%3)),null,-.01)
+ }
+ 
+ // For animation, take a perpendicular basis from the current normal.
+ let aux=unit(n.map(Math.abs).indexOf(Math.min(...n.map(Math.abs))))
+ let crossProduct=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d]
+ let u=crossProduct(n,aux),v=crossProduct(n,u)
+ if(angle&&Math.abs(Math.sin(2*angle))>.001){
+ let base=rot(n,axis,-angle).map(Math.round),j=base.findIndex(Math.abs)
+ u=tr(unit((j+1)%3));v=tr(unit((j+2)%3))
+ }
+ panel(p,n,u,v,col)
+ }
+ for(let {P,N,u,v,color} of polys.sort((a,b)=>a.z-b.z)){
+ g.save();g.transform(u[0]*scale,-u[1]*scale,v[0]*scale,-v[1]*scale,P[0]*scale,-P[1]*scale)
+ function rect(r,b,fill){g.beginPath();g.roundRect(-r,-r,2*r,2*r,b);g.fillStyle=fill;g.fill()}
+ rect(.507,.052,'#151923')
+ if(color){let r=live?.462:.446;rect(r,.105,color)
+ if(live){rect(r,.105,'rgba(0,0,26,'+Math.max(0,.055+.073*N[0]-.13*N[1])+')');g.strokeStyle='#ffffff42';g.lineWidth=.018;g.stroke()}}
+ g.restore()
+ }
+}
+function paint(a=frame){frame=a;draw(cube,a)}
+let drag
+cube.onpointerdown=e=>{cube.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
+cube.onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.012;pitch=drag[3]+(e.clientY-drag[1])*.012;paint()}}
+cube.onlostpointercapture=()=>drag=null
+function view(y=-.63,x=.51){yaw=y;pitch=x;paint()}
+new ResizeObserver(()=>paint()).observe(cube)
+const path={arrow:'M4 12h16m-7-7 7 7-7 7',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',resetView:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10',expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',restart:'M4 10a8 8 0 1 1 1 7M4 4v6h6',prev:'M6 5v14m12-13L8 12l10 6z',next:'M18 5v14M6 6l10 6-10 6z',play:'M6 4l13 8-13 8Z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',drag:'M8 7C-2 9 1 16 12 16s14-7 4-9M8 13l4 3-4 3'}
+const icon=k=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="'+(['play','pause','next','prev'].includes(k)?'currentColor':'none')+'"><path d="'+path[k]+'"/></svg>'
+for(let k of ['resetView','expand','restart','prev','next'])$('#'+k).innerHTML=icon(k)
+$('#guide').innerHTML=icon('book')+' อ่านสัญลักษณ์'
+$('.primary').innerHTML+=icon('arrow')
+$('#resetView').onclick=()=>view()
+$('#expand').onclick=()=>{$('aside').classList.toggle('expand')}
+function diagram(c,a,oll){
+ const g=c.getContext('2d')
+ for(let o of a){
+ if(o.p[1]!=1)continue
+ const [x,,z]=o.p,[nx,ny,nz]=o.n,w=nx?16:46,h=nz?16:46
+ g.fillStyle=oll&&o.i!=2?'#c4cedf':colors[o.i]
+ g.strokeStyle='#253147';g.lineWidth=2
+ g.beginPath();g.roundRect(100+x*50+nx*35-w/2,100+z*50+nz*35-h/2, w,h,5);g.fill();g.stroke()
+ }
+}
+const titles=['What is CFOP?','Cross','F2L','OLL','PLL'], routes=['overview','cross','f2l','oll','pll']
+const subtitles=['','สร้างกากบาทสีขาวด้านล่าง','จับคู่มุมกับขอบให้ครบสองชั้น','พลิกหน้าบนให้เป็นสีเหลือง','สลับตำแหน่งชิ้นสุดท้าย']
+const lead=[
+'CFOP คือวิธีแก้รูบิค 3×3 ใน 4 ขั้นตอน กดเล่นเพื่อดูตัวอย่างตั้งแต่กากบาทถึงจบ หรือเลือกบทเพื่อฝึกทีละขั้น',
+'ถือสีขาวไว้ล่าง สีเขียวอยู่หน้า มองหาชิ้นขอบที่มีสีขาว 4 ชิ้น แล้ววางให้สีด้านข้างตรงกับชิ้นกลางด้วย',
+'First Two Layers · หามุมขาว–เขียว–ส้ม กับขอบเขียว–ส้ม จับให้เป็นคู่แล้วใส่ช่องระหว่างกลางเขียวกับส้ม ทำแบบเดียวกันทั้ง 4 ช่อง',
+'Orientation of the Last Layer · ทำให้สีเหลืองหงายขึ้นทั้ง 9 ช่อง เริ่มจากขอบแล้วค่อยพลิกมุม สีรอบข้างยังไม่ต้องตรงกัน',
+'Permutation of the Last Layer · คงหน้าเหลืองไว้ด้านบน จัดตำแหน่งมุมก่อน แล้วสลับขอบให้สีตรงกับชิ้นกลางทุกด้าน']
+const names=[[],['ขาวอยู่บน · ลงตรง','หมุนหาศูนย์กลาง','ขาวหันออกด้านข้าง','ฝึกลงขอบทั้งสี่'],['คู่สำเร็จ · ใส่ทางขวา','คู่สำเร็จ · ใส่ทางหน้า','แยกกัน · ขาวหันขวา','แยกกัน · ขาวหันหน้า','ขาวหงายขึ้น','มุมติดในช่อง'],['ขอบ · เส้นตรง','ขอบ · ตัว L','ขอบ · จุด','มุม · Sune','มุม · Anti-Sune','มุม · H','มุม · Pi','มุม · T','มุม · U','มุม · L'],['มุม · T-perm','มุม · Y-perm','ขอบ · Ua','ขอบ · Ub','ขอบ · H','ขอบ · Z']]
+const algs=[[],cross,f2,[...edges,...corners],pll]
+const hints=[[],[
+'ขอบขาว–เขียวอยู่เหนือกลางเขียวแล้ว หมุนหน้าสองครั้งให้ขาวลงล่าง ลากดูใต้ลูกเพื่อตรวจว่าขาวติดกับกลางขาว',
+'ขอบขาว–ส้มอยู่ด้านหลังบน หมุน U พาส้มมาที่ด้านขวา พอตรงกับกลางส้มแล้วหมุน R2 ลงล่าง',
+'สังเกตขาว–ส้มที่ด้านหน้าบน ขาวหันหน้าเข้าหาเรา ใช้ F พาไปขวา แล้ว R′ พาลงล่าง ปิดด้วย F′ เพื่อคืนขอบขาว–เขียว',
+'เริ่มจากดอกเดซี่ที่ขอบขาวล้อมกลางเหลือง ในตัวอย่างนี้สีข้างตรงกลางครบแล้ว จึงลงทีละด้านด้วยการหมุนครึ่งรอบ'],
+['สีเขียวหงายติดกันทั้งคู่ เริ่มด้วย U เพื่อหลบช่อง เปิดช่องด้วย R พาคู่กลับด้วย U′ แล้วปิด R′',
+'สีส้มหงายติดกัน มองขอบด้านหน้าบนกับมุมขวาบน พาคู่หลบไปอีกทางด้วย U′ แล้วเปิดหน้าด้วย F′',
+'มุมอยู่ขวาหน้าบน ขอบอยู่หลังบน สองสีที่หงายขึ้นต่างกัน ลองหยุดหลัง R U จะเห็นคู่พร้อมลงด้วย R′',
+'ขอบอยู่ซ้ายบน มุมอยู่ขวาหน้าบน ใช้ F′ เปิดช่อง หมุน U′ จับคู่ แล้วคืนด้านหน้าด้วย F',
+'ขาวอยู่บนมุมขวาหน้า ใช้ R U2 R′ เพื่อเปลี่ยนทิศมุม แล้วเลื่อนด้วย U′ ก่อนใส่คู่ ลองดูสีเขียวทั้งสองชิ้นระหว่างทาง',
+'มุมอยู่ถูกช่องแต่บิดผิด ให้ดึงขึ้นด้วย R U′ R′ ก่อน แล้วใช้ชั้นบนแยกและจัดคู่ใหม่ อย่าบิดชิ้นมุมด้วยมือ'],
+['มองเฉพาะขอบเหลือง จัดเส้นให้พาดจากซ้ายไปขวา ใช้ F เปิดหน้า ทำ R U R′ U′ แล้วคืน F′',
+'ถือให้ขอบเหลืองชี้ไปทางหลังและซ้ายเหมือนเข็มเวลา 9 นาฬิกา ใช้สูตรนี้ครั้งเดียวจะได้กากบาท',
+'ไม่มีขอบเหลืองหงายเลย แม้บางมุมจะเหลืองก็ให้นับเป็นจุด ทำสูตรเส้นก่อน หมุน U2 แล้วต่อสูตรตัว L',
+'มีมุมเหลืองหงายหนึ่งมุมที่ซ้ายหน้า ดูสีเหลืองที่หันออกด้านหน้าของมุมขวาหน้าประกอบด้วย',
+'มีมุมเหลืองหงายที่ขวาหลัง เป็นกรณีกลับทิศของ Sune เทียบสีเหลืองด้านข้างก่อนเริ่ม',
+'ไม่มีมุมเหลืองหงาย มองหาสีเหลืองคู่บนด้านตรงข้ามกัน ถือให้คู่เหลืองอยู่หน้าและหลัง',
+'ไม่มีมุมเหลืองหงายเช่นกัน แต่จะมีคู่เหลืองด้านเดียว จัดคู่ไว้ทางซ้ายแล้วเทียบกับภาพ',
+'เหลืองหงายสองมุมติดกันทางซ้าย อีกสองมุมหันเหลืองออกคนละด้าน แบ่งฝึกเป็น R U R′ U′ และ R′ F R F′',
+'เหลืองหงายสองมุมติดกันทางหลัง มองหาคู่เหลืองที่หันออกทางหน้า คงด้านหน้าเดิมตลอดสูตร',
+'มุมหงายสองมุมเป็นแนวทแยง เทียบสีเหลืองที่หันไปทางซ้ายกับด้านหลัง แล้วแบ่งฝึกเป็นสองช่วง'],
+['มองสองมุมบนของแต่ละด้าน ถ้ามีสีเดียวกันเป็นคู่เพียงด้านเดียว ให้ถือตรงซ้ายแล้วทำสูตรนี้ ขอบอาจยังไม่ตรง',
+'ถ้าไม่มีด้านใดมีมุมคู่สีเดียวกัน ใช้สูตรนี้สลับมุมทแยง แล้วหมุน U จนมุมตรงกลางสีของแต่ละด้าน',
+'มีด้านสมบูรณ์อยู่หลัง ขอบหน้าต้องไปขวา ดูสีขอบเทียบกับกลางขวา แล้วทำตามทีละจังหวะ',
+'มีด้านสมบูรณ์อยู่หลัง ขอบหน้าต้องไปซ้าย สูตรนี้หมุนเวียนขอบสวนทางกับ Ua',
+'ขอบทั้งสี่ต้องสลับกับด้านตรงข้าม ฝึกโดยใช้ Ua สองครั้งคั่นด้วย U แล้วคืน U′',
+'ขอบสลับกันเป็นสองคู่ติดกัน จัดให้ขอบหน้าต้องไปซ้าย ใช้ Ua ตามด้วย U2 แล้ว Ub และ U2']]
+const notes=[[],[
+['ถ้าชิ้นขาวกระจายอยู่หลายชั้น','ใช้วิธีดอกเดซี่ก่อน ย้ายขอบขาวขึ้นไปล้อมกลางเหลือง ถ้าช่องบนมีขาวอยู่แล้วให้หมุน U หลบก่อน ขอบที่อยู่ชั้นกลางขึ้นได้ด้วยการหมุนด้านข้างหนึ่งครั้ง ถ้าขาวอยู่ล่างให้หมุนด้านนั้นสองครั้ง ถ้าขาวหันข้างที่ชั้นบนหรือล่าง ให้ย้ายเข้าชั้นกลางก่อน'],
+['ตรวจงานก่อนทำ F2L','หมุน U จนสีข้างของขอบขาวตรงกับกลาง แล้วหมุนด้านนั้น 180° ทำซ้ำจนครบ มองใต้ลูกต้องเห็นเครื่องหมายบวก และมองรอบลูกต้องเห็นสีข้างเรียงเป็นแนวตั้งกับกลางทั้งสี่ด้าน เมื่อคล่องแล้วลองวางแผนลงโดยตรงทีละสองขอบ']],
+[['หาและแยกชิ้นก่อนจับคู่','เริ่มจากมุมที่มีขาว อีกสองสีบอกทั้งช่องและขอบที่ต้องหา ถ้าชิ้นติดผิดช่อง ให้หันช่องนั้นมาขวาหน้า ทำ R U R′ เพื่อดึงขึ้น ถ้าสองชิ้นติดกันผิดทิศ ให้ซ่อนมุมด้วย R หรือ F′ หมุน U แยกขอบแล้วคืนด้านที่เปิด'],
+['ทำครบ 4 ช่องโดยไม่รื้อของเดิม','หมุนทั้งลูกในแนวนอนให้ช่องว่างถัดไปมาอยู่หน้าขวา เปลี่ยนสีเขียวและส้มในคำอธิบายตามกลางสองด้านใหม่ คงขาวไว้ล่าง ใช้เฉพาะช่องว่างเพื่อซ่อนชิ้น ตรวจว่าชั้นล่างสองแถวสีเดียวกันทุกด้านก่อนขึ้น OLL']],
+[['รอบแรก · ดูขอบเท่านั้น','ถ้าเห็นกากบาทแล้ว ข้ามไปเลือกสูตรมุมเลย ถ้ายังไม่มีให้เลือกเส้น ตัว L หรือจุด มุมเหลืองที่เห็นระหว่างนี้อาจเปลี่ยนไป'],
+['รอบสอง · ดูมุมทั้งด้านบนและด้านข้าง','หมุนทั้งลูกรอบแนวตั้งให้ตำแหน่งสีเหลืองตรงตัวอย่าง ไม่ต้องสนใจสีอื่น ถ้าหงายครบแล้วข้ามไป PLL บนลูกจริงหลังจบ OLL สีข้างอาจยังสลับกันได้']],
+[['รอบแรก · จัดมุม','ถ้ามุมคู่สีเดียวกันทั้งสี่ด้านแล้ว ให้หมุน U ให้ตรงกลางแล้วไปดูขอบ ถ้ามีคู่เดียวใช้ T ถ้าไม่มีคู่ใช้ Y หมุนทั้งลูกเพื่อจัดมุมมองตามตัวอย่าง'],
+['รอบสอง · จัดขอบและปิดงาน','ถ้าขอบอยู่ถูกที่หนึ่งชิ้น ให้ไว้ด้านหลังแล้วเลือก Ua หรือ Ub ถ้าไม่มีเลยให้เลือก H หรือ Z โดยเทียบขอบกับกลาง เมื่อสีรอบชั้นบนเรียงครบแล้วแต่ยังเหลื่อม ให้หมุน U, U′ หรือ U2 จนตรงทุกด้าน เรียกขั้นนี้ว่า AUF']]]
+function modal(title,body){
+ pause();$('dialog h3').textContent=title;$('#body').innerHTML=body;$('dialog').showModal()
+}
+function guide(){modal('วิธีอ่านสูตร','<p>มองตรงเข้าหาด้านที่จะหมุนเสมอ ถือกลางขาวไว้ล่าง เขียวอยู่หน้า ส้มอยู่ขวา</p><p><b>R</b> ขวา　 <b>L</b> ซ้าย　 <b>U</b> บน<br><b>D</b> ล่าง　 <b>F</b> หน้า　 <b>B</b> หลัง</p><p><b>R</b> ตามเข็ม 90° · <b>R′</b> ทวนเข็ม 90°<br><b>R2</b> ครึ่งรอบ 180° หมุนทางไหนก็ได้</p><p>เช่น R U R′ ให้หมุนขวาตามเข็ม ต่อด้วยบนตามเข็ม แล้วคืนขวาทวนเข็ม การลากภาพเปลี่ยนมุมกล้องเท่านั้น กดไอคอนลูกบาศก์เพื่อกลับมุมเริ่มต้น</p><p>แตะตัวอักษรเพื่อดูผลหลังหมุน ใช้ Space เล่นหรือหยุด และลูกศร ← → เดินทีละจังหวะ</p>')}
+$('nav').innerHTML=titles.map((s,i)=>'<a href="#'+routes[i]+'">'+s+'</a>').join('')
+$('#list').innerHTML=titles.slice(1).map((s,i)=>'<a href="#'+routes[i+1]+'" class="row"><small>0'+(i+1)+'</small><canvas width="150" height="150"></canvas><span><b>'+s+'</b><i>'+subtitles[i+1]+'</i></span>'+icon('arrow')+'</a>').join('')
+all('.row canvas').forEach((c,i)=>draw(c,solved(),-.65,i===0?-.55:.55,i))
+let page=0,seq=[],states=[],pos=0,playing=false,raf,gen=0,which=0,library=false
+const demo=[cross[3],f2[0],S,Ua],slider=$('input'),play=$('.play')
+function pause(){
+ playing=false;cancelAnimationFrame(raf);gen++;play.innerHTML=icon('play')
+ if(states[pos])paint(states[pos])
+}
+function sync(){
+ slider.value=pos;$('#count').textContent=pos+' / '+seq.length
+ $('#prev').disabled=!pos;$('#next').disabled=pos===seq.length
+ let m=seq[pos]
+ $('#status').textContent=!m?(page?'จบตัวอย่าง · ลองทำด้วยตัวเอง':'ครบทั้ง 4 ขั้นตอนแล้ว'):!page?('0'+(pos<4?1:pos<8?2:pos<15?3:4)+'  /  '+titles[pos<4?1:pos<8?2:pos<15?3:4]+'  ·  '+subtitles[pos<4?1:pos<8?2:pos<15?3:4]):m+'  ·  '+['ขวา','ซ้าย','บน','ล่าง','หน้า','หลัง'][faces.indexOf(m[0])]+' '+(m[1]=='2'?'ครึ่งรอบ 180°':m[1]=="'"?'ทวนเข็ม 90°':'ตามเข็ม 90°')
+ let bar=$('.strip')
+ ;[...bar.children].forEach((b,i)=>{b.className=i==pos?'active':i<pos?'passed':'';if(i===pos)bar.scrollLeft=b.offsetLeft-bar.offsetLeft-bar.clientWidth*.36})
+ paint(states[pos])
+}
+function jump(i){pause();pos=Math.max(0,Math.min(seq.length,i));sync()}
+function advance(dir=1){
+ let end=pos+dir
+ if(end<0||end>seq.length)return pause()
+ let id=++gen,begin=performance.now(),m=dir>0?seq[pos]:inv(seq[end]),duration=(m.endsWith('2')?930:700)/parseFloat($('#speed').value)
+ function tick(time){
+ if(gen!==id)return
+ let k=Math.min(1,Math.max(0,(time-begin)/duration))
+ if(k<1){let t=Math.min(1,k*1.22);paint(move(states[pos],m,t*t*(3-2*t)));raf=requestAnimationFrame(tick)}
+ else{pos=end;sync();if(playing&&pos<seq.length)advance();else pause()}
+ }
+ raf=requestAnimationFrame(tick)
+}
+play.onclick=()=>{if(playing)return pause();pause();if(pos===seq.length)jump(0);playing=true;play.innerHTML=icon('pause');advance()}
+$('#prev').onclick=()=>{pause();advance(-1)}
+$('#next').onclick=()=>{pause();advance()}
+$('#restart').onclick=()=>jump(0)
+slider.oninput=()=>jump(+slider.value)
+onkeydown=e=>{
+ if(e.key==='Escape')$('aside').classList.remove('expand')
+ if($('dialog').open||/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName))return
+ let b={' ':play,ArrowLeft:$('#prev'),ArrowRight:$('#next')}[e.key];if(b){e.preventDefault();b.click()}
+}
+function libraryDialog(){
+ let data=extra[page-2]
+ modal(titles[page]+' · '+data.length+' รูปแบบ','<p>เลือกภาพเพื่อฝึก เลขเรียงตามคลังนี้ สูตรบางชุดต่อจากหลายสูตรพื้นฐาน จึงอาจยาวกว่าสูตรแข่งขัน '+['เน้นคู่เขียว–ส้มกับมุมขาว','ด้านหน้าคือขอบล่างของภาพ ดูสีเหลืองบนและข้าง','ด้านหน้าคือขอบล่างของภาพ เทียบสีรอบชั้นบนกับชิ้นกลาง'][page-2]+'</p><div id="gallery"></div>')
+ data.forEach((s,i)=>{
+ let b=document.createElement('button');b.innerHTML='<canvas width="200" height="200"></canvas><small>'+String(i+1).padStart(2,'0')+'</small>'
+ $('#gallery').append(b);if(page===2)draw(b.firstChild,start(s),-.65,.55,4);else diagram(b.firstChild,start(s),page===3)
+ b.onclick=()=>{$('dialog').close();loadCase(i,true)}
+ })
+}
+function loadCase(i=0,lib=false){
+ pause();which=i;library=lib;pos=0
+ let data=lib?extra[page-2]:algs[page],s=page?data[i]:demo.join(' ')
+ seq=tokens(s);states=[start(s)];seq.forEach(m=>states.push(move(states.at(-1),m)))
+ slider.max=seq.length
+ $('#label').textContent=page?titles[page].toUpperCase()+'   /   '+(i+1)+' OF '+data.length:'3D DEMO'
+ $('.strip').innerHTML=page?seq.map((m,i)=>'<button onclick="jump('+(i+1)+')">'+m+'</button>').join(''):''
+ $('.strip').hidden=!page
+ $('.views').innerHTML=page?'<button onclick="view()">สามมิติ</button><button onclick="view(0,Math.PI/2)">ด้านบน</button><button onclick="view(0,-Math.PI/2)">ด้านล่าง</button>':icon('drag')+' ลากเพื่อหมุนดูรอบลูก'
+ if(page){
+ $('#lesson').innerHTML='<h2>'+(lib?'คลังรูปแบบ':page>2?'ฝึกแบบ 2-Look':'เลือกตัวอย่าง')+'</h2><select aria-label="เลือกตัวอย่าง">'+data.map((s,j)=>'<option '+(i==j?'selected':'')+' value="'+j+'">'+String(j+1).padStart(2,'0')+'　'+(lib?titles[page]+' · '+tokens(s).length+' จังหวะ':names[page][j])+'</option>').join('')+'</select><div class="links"><button onclick="loadCase('+(i+1)%data.length+','+lib+')">ตัวอย่างถัดไป →</button>'+(page>1?'<button onclick="libraryDialog()">คลัง '+extra[page-2].length+' รูปแบบ</button>':'')+'</div><p>'+(lib?['ติดตามมุมขาว–เขียว–ส้มและขอบเขียว–ส้มที่ต้องลงช่องหน้าขวา','จับคู่ลายสีเหลืองให้ตรงทั้งบนและข้าง หลังจบให้สนใจเฉพาะหน้าเหลือง','เทียบตำแหน่งสีทั้งสี่ด้านก่อนเริ่ม อาจต้องหมุน U เพื่อจัดแนวก่อนหรือหลังสูตร'][page-2]+'<br><button onclick="loadCase()">← กลับบทเรียนหลัก</button>':hints[page][i])+'</p>'+notes[page].map(([t,p],j)=>'<details '+(!j?'open':'')+'><summary>'+t+'</summary><p>'+p+'</p></details>').join('')+'<a class="primary" href="#'+routes[(page+1)%5]+'">'+(page==4?'กลับหน้าหลัก':'ต่อไป · '+titles[page+1])+icon('arrow')+'</a>'
+ $('#lesson select').onchange=e=>loadCase(+e.target.value,lib)
+ }
+ view();sync()
+ if(page&&innerWidth<=780&&$('aside').getBoundingClientRect().top<0)$('aside').scrollIntoView()
+}
+function route(){
+ page=Math.max(0,routes.indexOf(location.hash.slice(1)));$('aside').classList.remove('expand')
+ all('nav a').forEach((a,i)=>a.classList.toggle('on',i===page))
+ $('#intro').hidden=!!page;$('#lesson').hidden=!page
+ $('#heading').innerHTML='<div class="tag">'+(page?'STEP 0'+page+' / 04':'3×3 CUBE GUIDE')+'</div><h1>'+(page?titles[page]:'What is <em>CFOP?</em>')+'</h1><p>'+lead[page]+'</p>'
+ loadCase();window.scrollTo(0,0)
+}
+onhashchange=route;route()
+</script></html>
