@@ -195,3 +195,47 @@ nav{gap:2px}#menu span,#dots{display:none}#counter:after{content:'  /'}
 .story[data-page] h1{font-size:23px}
 .story[data-page] p{font-size:14px}
 }
+#transport,#groupBar{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:14px}
+#groupBar{top:24%;width:96%;font-size:clamp(16px,min(2.35vh,1.65vw),32px);font-weight:600;white-space:nowrap;color:var(--red)}
+#choices{display:flex;align-items:center;gap:2px;color:var(--ink)}
+#choices small{margin-right:8px}
+#choices button{min-width:36px;min-height:36px;font:600 .9em Arial}
+#choices [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#transport{bottom:12%;width:min(72vw,510px);gap:5px}
+#pause:not(.running) path:last-child,#pause.running path:first-child{display:none}
+#speed{font:600 15px Arial}
+#scrub{min-width:0;flex:1;accent-color:var(--red);height:36px;cursor:pointer;touch-action:none}
+.inRun #scene{mask-image:linear-gradient(transparent 28%,black 34%,black 77%,transparent 84%)}
+.inRun #copy{top:8%}
+.inRun h1{font-size:min(5.45vh,3.68vw)}
+.inRun p{margin-top:1vh}
+.lane3{--line:#a4580c}.lane4{--line:#7636a0}.lane5{--line:#9e2c5a}
+@media(max-aspect-ratio:9/10){
+ .story.inRun[data-page] #copy{top:10%}
+ .inRun h1{font-size:min(7.6vw,4vh)}
+ .inRun p{font-size:min(4.25vw,2.15vh)}
+ #groupBar{top:25%;flex-direction:column;gap:5px;font-size:min(4.1vw,2.15vh)}
+ #transport{bottom:12%;width:91%}
+ .inRun #scene{mask-image:linear-gradient(transparent 34%,black 39%,black 73%,transparent 80%)}
+ #choices button{min-width:40px;min-height:36px}
+}
+@media(max-height:680px) and (max-aspect-ratio:9/10){
+ #groupBar{top:26%;font-size:14px;gap:0}
+ #choices button{min-height:30px}
+ .story.inRun[data-page] #copy{top:62px}
+ .story.inRun[data-page] p{font-size:13px}
+}
+@media(max-height:560px) and (min-aspect-ratio:9/10){
+ .story.inRun[data-page] #copy{top:2%;width:54%;left:23%}
+ .story.inRun[data-page] h1{font-size:5.2vh}
+ .story.inRun[data-page] p{font-size:3.3vh}
+ #choices button{min-width:30px;min-height:28px}
+ #groupBar{top:18%;font-size:13px}
+ #transport{bottom:2%;width:38%;left:36%}
+ .inRun #scene{mask-image:linear-gradient(transparent 25%,black 30%,black 79%,transparent 88%)}
+}
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:23/20) and (min-height:561px){
+ .story.inRun[data-page] #copy{top:11%;width:90%;left:5%}
+ .story.inRun[data-page] p{font-size:min(2.2vh,2.4vw)}
+ #groupBar{top:25%}
+}

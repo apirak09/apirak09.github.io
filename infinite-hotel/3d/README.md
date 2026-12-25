@@ -19,9 +19,10 @@ See [licenses](LICENSES.txt) for Three.js, Instrument Serif and Noto Sans Thai. 
 
 ## Bus assignments
 
-- Scene 6 introduces one bus with infinitely many occupied seats. Scene 10 splits rooms into triples for two buses and the existing guests.
-- Scenes 11–13 use a countably infinite fleet, with countably many seats on each bus. Keep even rooms for existing guests. For positive bus b and seat s, let d = b + s − 2. Exactly d(d + 1)/2 passengers precede this diagonal. The queue number is q = d(d + 1)/2 + b. The assigned odd room is 2q − 1. Each finite diagonal has a distinct contiguous range of queue numbers. The ticket accepts 1 to 999999 in each field.
-- Scene 14 starts a separate arrangement using positive powers of distinct primes. Uniqueness of prime factorization ensures no collisions, though many rooms remain empty.
-- Scenes 15–16 illustrate Cantor’s diagonal argument for all infinite binary strings. Flipping the nth digit of the nth listed string gives an omitted string, for every conceivable list.
+- Scene 6 introduces one bus with infinitely many occupied seats. Scenes 10–11 split rooms into blocks of k + 1 for k buses (choose 2–5). Seat s on bus b gets (s − 1)(k + 1) + b. Existing guest n gets n(k + 1).
+- Scenes 10, 13 and 16 animate sample groups. Play, pause, scrub or change speed using the controls. The diagonal sequence shows the first five groups (15 passengers).
+- Scenes 12–15 use a countably infinite fleet, with countably many seats on each bus. Keep even rooms for existing guests. For positive bus b and seat s, let d = b + s − 2. Exactly d(d + 1)/2 passengers precede this diagonal. The queue number is q = d(d + 1)/2 + b. The assigned odd room is 2q − 1. Each finite diagonal has a distinct contiguous range of queue numbers. The ticket accepts 1 to 999999 in each field.
+- Scene 16 starts a separate arrangement using positive powers of distinct primes. Uniqueness of prime factorization ensures no collisions, though many rooms remain empty.
+- Scenes 18–19 illustrate Cantor’s diagonal argument for all infinite binary strings. Flipping the nth digit of the nth listed string gives an omitted string, for every conceivable list.
 
 Background reading: [Hilbert Hotel, Wolfram MathWorld](https://mathworld.wolfram.com/HilbertHotel.html).

@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23a12922'/%3E%3Ctext x='3' y='31' font-size='35' fill='white'%3E∞%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="deck">
@@ -32,8 +32,16 @@
 </div>
 <section id="chart" hidden></section>
 <div id="legend" aria-hidden="true"></div>
+<section id="groupBar" hidden>
+<div id="choices"><small>จำนวนรถ</small></div><div id="live"></div>
+</section>
+<div id="transport" hidden>
+<button id="pause" title="หยุดชั่วคราว" aria-label="หยุดชั่วคราว"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+<input id="scrub" type="range" min="0" max="24" step=".01" value="0" aria-label="เลื่อนเวลาภาพเคลื่อนไหว">
+<button id="speed" aria-label="เปลี่ยนความเร็ว">1×</button>
+</div>
 <footer>
-<div id="timeline"><span id="counter">01</span><div id="dots"></div><span id="total">16</span></div>
+<div id="timeline"><span id="counter">01</span><div id="dots"></div><span id="total">19</span></div>
 <div id="playback">
 <button id="repeat" aria-label="เล่นฉากนี้อีกครั้ง" title="เล่นซ้ำ"><svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 2 8M4 4v6h6"/></svg></button>
 <button id="back" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -47,5 +55,5 @@
 <small>ปัดซ้ายขวา หรือใช้ปุ่มลูกศรเพื่อเปลี่ยนฉาก</small>
 </dialog>
 <noscript>โปรดเปิด JavaScript เพื่อชมการย้ายห้อง</noscript>
-<script type="module" src="hotel.js?v=2"></script>
+<script type="module" src="hotel.js?v=3"></script>
 </body></html>

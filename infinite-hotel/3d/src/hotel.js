@@ -59,7 +59,7 @@ const slides = [
     "เพิ่มรถอีกคัน",
   ],
   [
-    "รถสองคัน",
+    "แบ่งห้องตามจำนวนรถ",
     "ถ้ามาสองคันล่ะ?",
     "ทั้งสองคันมีที่นั่งไม่สิ้นสุด คราวนี้แบ่งห้องเป็นชุดละ 3 ห้อง แล้วให้แต่ละกลุ่มใช้ตำแหน่งเดิมในทุกชุด",
     "เพิ่มรถอีก",
@@ -100,11 +100,24 @@ const slides = [
     "กลับเลขตัวที่ 1 ของห้อง 1 ตัวที่ 2 ของห้อง 2 ไปเรื่อย ๆ รหัสใหม่ต่างจากทุกห้องอย่างน้อยหนึ่งตำแหน่ง",
     "เริ่มอีกครั้ง",
   ],
+  ["รถหลายคันเข้าจอด", "รถ 2 คัน คนไม่สิ้นสุด", "รถแต่ละคันมีที่นั่งไม่สิ้นสุด ป้ายบอกเลขคันกับที่นั่ง แขกเดิมใส่เสื้อฟ้า", "ดูเลขห้อง"],
+  [
+    "ผู้โดยสารลงรถทีละแนว",
+    "รับคนจากทุกคัน",
+    "แขกเดิมอยู่ห้องคู่ ดูเลขคันกับที่นั่งบนป้าย ถ้าผลบวกเท่ากันจะเดินเข้าห้องคี่พร้อมกัน",
+    "ดูตารางคิว",
+  ],
+  [
+    "จัดห้องด้วยจำนวนเฉพาะ",
+    "ลองเปลี่ยนวิธีจัดห้อง",
+    "ให้รถแต่ละคันใช้จำนวนเฉพาะยกกำลังด้วยเลขที่นั่ง คันแรกจึงได้ห้อง 3, 9, 27, …",
+    "ดูวิธีคิด",
+  ],
 ];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const PI = Math.PI,
   S = 3.25,
-  N = 22;
+  N = 35;
 let scene,
   camera,
   renderer,
@@ -395,11 +408,11 @@ function marquee() {
   a.rotation.y = -0.43;
   return a;
 }
-function person(red, kind) {
+function person(red, kind, tint) {
   const g = [],
     top = new T.Group(),
     body = new T.Group(),
-    jacket = red ? 0xe03a22 : 0x176da6,
+    jacket = tint ?? (red ? 0xe03a22 : 0x176da6),
     skin = [0xffba80, 0xc98056, 0xffcc92, 0x9c5240][kind % 4],
     hair = [0x30212a, 0x502628, 0x291c19, 0x271924][kind % 4];
   cyl(g, jacket, 0, 0.686, 0, 0.205, 0.53, 0.26);
@@ -692,6 +705,10 @@ const pointer = { x: 0, y: 0 },
   goal = { x: 0, y: 0 };
 const length = [3.4, 3.4, 3.65, 4, 2.35, 3.6, 4.9, 4.6, 2.9, 0, 4, 0, 0, 0, 0, 0];
 function tick(now) {
+  if (activeRun()) {
+    transportFrame(now);
+    return;
+  }
   let dt = Math.max(0, now - start);
   if (reduced.matches) dt = 60000;
   pointer.x = mix(pointer.x, goal.x, 0.12);
@@ -709,6 +726,10 @@ function resize() {
   if (!failed) {
     renderer.setPixelRatio(Math.min(2, devicePixelRatio, 1900 / Math.max(wide, high)));
     renderer.setSize(wide, high, false);
+    if (activeRun()) {
+      drawRun();
+      return;
+    }
     render(reduced.matches ? 60000 : performance.now() - start);
   }
 }
@@ -730,15 +751,15 @@ function go(n, replay = false, initial = false) {
   $("heading").innerHTML = a[1];
   $("heading").lang = n ? "th" : "en";
   $("desc").innerHTML = a[2];
-  $("counter").textContent = pad(n + 1);
+  $("counter").textContent = pad(order.indexOf(n) + 1);
   $("next").firstChild.textContent = a[3];
   $("back").hidden = $("repeat").hidden = n === 0;
   $("lab").hidden = n !== 8;
   for (let id of ["links", "dots"])
     Array.from($(id).children).forEach((b, i) => {
-      if (i === n) b.setAttribute("aria-current", "step");
+      if (order[i] === n) b.setAttribute("aria-current", "step");
       else b.removeAttribute("aria-current");
-      b.classList.toggle("done", i < n);
+      b.classList.toggle("done", i < order.indexOf(n));
     });
   if (!reduced.matches && !initial) {
     for (let id of ["heading", "desc"])
@@ -756,6 +777,7 @@ function go(n, replay = false, initial = false) {
       );
   }
   $("deck").dataset.page = n;
+  runSetup();
   reveal(n);
   const groups = {
     3: ["1 → 2", "2 → 3", "3 → 4"],
@@ -780,7 +802,7 @@ function go(n, replay = false, initial = false) {
   }
   if (
     !reduced.matches &&
-    ((from === 4 && n === 5) || n === 0 || from === 8 || Math.abs(n - from) > 1) &&
+    (activeRun() || (from === 4 && n === 5) || n === 0 || from === 8 || Math.abs(n - from) > 1) &&
     !initial
   ) {
     $("scene").animate(
@@ -792,7 +814,8 @@ function go(n, replay = false, initial = false) {
     );
   }
 
-  if (!initial) history.replaceState(null, "", location.pathname + location.search + "#" + (n + 1));
+  if (!initial)
+    history.replaceState(null, "", location.pathname + location.search + "#" + (order.indexOf(n) + 1));
   cancelAnimationFrame(frame);
   start = performance.now();
   frame = requestAnimationFrame(tick);
@@ -820,6 +843,10 @@ function inspect() {
 // Vector room assignments remain available on devices without WebGL 2.
 let flat;
 function fallback(ms = 10000) {
+  if (activeRun()) {
+    flatRun();
+    return;
+  }
   if (slide >= 9 && slide !== 10) return;
   if (!flat) {
     flat = document.createElement("canvas");
@@ -895,10 +922,10 @@ function fallback(ms = 10000) {
   }
 }
 function next() {
-  go((slide + 1) % slides.length);
+  go(order[(order.indexOf(slide) + 1) % order.length]);
 }
 function prev() {
-  go(slide - 1);
+  if (slide) go(order[order.indexOf(slide) - 1]);
 }
 function replay() {
   go(slide, true);
@@ -908,13 +935,14 @@ function jump(i) {
   go(i);
 }
 function init() {
-  $("total").textContent = pad(slides.length);
-  for (let i = 0; i < slides.length; i++) {
+  setupTransport();
+  $("total").textContent = pad(order.length);
+  for (let i of order) {
     for (let id of ["links", "dots"]) {
       const b = document.createElement("button");
       b.setAttribute("aria-label", slides[i][0]);
       b.title = slides[i][0];
-      if (id === "links") b.innerHTML = "<span>" + pad(i + 1) + "</span>" + slides[i][0];
+      if (id === "links") b.innerHTML = "<span>" + pad(order.indexOf(i) + 1) + "</span>" + slides[i][0];
       b.onclick = () => jump(i);
       $(id).append(b);
     }
@@ -953,6 +981,11 @@ function init() {
       .setAttribute("d", fs ? "M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5" : "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5");
   };
   addEventListener("keydown", (e) => {
+    if (e.target.id === "scrub" && e.key === " ") {
+      e.preventDefault();
+      togglePlay();
+      return;
+    }
     if (e.target.tagName === "INPUT" || $("chapters").open || e.altKey || e.metaKey || e.ctrlKey) return;
     let action = {
       ArrowRight: next,
@@ -960,11 +993,11 @@ function init() {
       ArrowLeft: prev,
       PageUp: prev,
       Home: () => go(0),
-      End: () => go(slides.length - 1),
+      End: () => go(order.at(-1)),
       r: replay,
       f: () => $("full").click(),
     }[e.key];
-    if (e.key === " " && e.target.tagName !== "BUTTON") action = next;
+    if (e.key === " " && e.target.tagName !== "BUTTON") action = activeRun() ? togglePlay : next;
     if (action) {
       e.preventDefault();
       action();
@@ -974,7 +1007,7 @@ function init() {
   $("deck").addEventListener(
     "touchstart",
     (e) => {
-      touch = e.touches.length === 1 ? e.touches[0] : null;
+      touch = e.touches.length === 1 && !e.target.closest("input,button,#transport") ? e.touches[0] : null;
     },
     { passive: true },
   );
@@ -1009,10 +1042,10 @@ function init() {
   const hash = Number(location.hash.slice(1));
   start = performance.now();
   resize();
-  go(Number.isInteger(hash) && hash > 0 && hash <= slides.length ? hash - 1 : 0, false, true);
+  go(Number.isInteger(hash) && hash > 0 && hash <= slides.length ? order[hash - 1] : 0, false, true);
   addEventListener("resize", () => {
     resize();
-    if (failed) fallback();
+    if (failed) activeRun() ? flatRun() : fallback();
   });
 }
 // The coach has no rear cap in the visible section. Its windows continue into the fog.
@@ -1160,14 +1193,18 @@ function reveal(k) {
   timers.forEach(clearTimeout);
   timers = [];
   chart.replaceChildren();
-  const diagram = k >= 9 && k !== 10;
+  const diagram = k >= 9 && k !== 10 && k < 16;
   chart.hidden = !diagram;
   $("scene").hidden = diagram;
   if (!diagram) return;
+  if (k === 9) {
+    $("heading").textContent = "แบ่งห้องชุดละ " + (lines + 1) + " ห้อง";
+    $("desc").textContent = "ให้ผู้โดยสารแต่ละคันเลือกตำแหน่งตามเลขรถ แล้วให้แขกเดิมอยู่ห้องสุดท้ายของทุกชุด";
+  }
   if (k === 9 || k === 13) {
     const prime = k === 13,
-      values = prime ? [2, 3, 5, 7] : [3, 1, 2];
-    const fmt = (v, j) => (prime ? v ** (j + 1) : v + j * 3);
+      values = prime ? [2, 3, 5, 7] : [lines + 1, ...Array.from({ length: lines }, (_, i) => i + 1)];
+    const fmt = (v, j) => (prime ? v ** (j + 1) : v + j * (lines + 1));
     chart.innerHTML =
       '<div class="alloc">' +
       values
@@ -1194,7 +1231,7 @@ function reveal(k) {
       '</div><div class="explain">' +
       (prime
         ? "ฐานต่างกันจึงไม่ชนกัน เพราะทุกฐานเป็นจำนวนเฉพาะ ห้อง 1, 6 และ 10 ยังว่าง"
-        : "ถ้ามีรถ 3 คัน ก็แบ่งชุดละ 4 ห้อง เพราะต้องนับแขกเดิมอีกหนึ่งกลุ่ม") +
+        : "จำนวนห้องต่อชุดเท่ากับจำนวนรถบวกหนึ่ง แล้วถ้ารถไม่มีคันสุดท้ายล่ะ?") +
       "</div>";
   }
   if (k === 11) {
@@ -1310,6 +1347,462 @@ function reveal(k) {
         ? "ไม่ว่าจะจัดรายชื่ออย่างไร ก็สร้างรหัสที่ขาดไปได้เสมอ นี่คืออนันต์ที่นับไม่ได้"
         : "ตารางนี้แสดงแค่ 5 ตำแหน่งแรกของ 5 ห้องแรก ลองมองตามจุดสีแดง") +
       "</div>";
+  }
+}
+
+const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 16, 9, 10, 17, 11, 12, 18, 13, 14, 15];
+const activeRun = () => slide >= 16;
+let lines = 5,
+  playTime = 0,
+  playing = false,
+  lastTime = 0,
+  rate = 1,
+  roster = [],
+  duration = 0,
+  plaza;
+const colors = [
+  0xc83826, 0x087c69, 0xf19b1b, 0x8849a3, 0xd85289, 0x556422, 0x204366, 0xa65821, 0x008ca6, 0x8f2438,
+];
+const primeList = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+const cssInk = (i) => "#" + colors[(i - 1) % colors.length].toString(16).padStart(6, "0");
+const waves = () => (slide === 16 ? 4 : slide === 17 ? 5 : 6);
+const interval = () => (slide === 16 ? 5.18 : 5.65);
+const batchStart = (w) => 3.8 + w * interval();
+const slot = (b) => (b - 1) * 4.05 - 0.12;
+function makePlan() {
+  roster = [];
+  if (slide === 16) {
+    for (let seat = 1; seat <= 4; seat++)
+      for (let b = 1; b <= lines; b++)
+        roster.push({ b, seat, room: (seat - 1) * (lines + 1) + b, w: seat - 1 });
+  } else if (slide === 17) {
+    for (let d = 0; d < 5; d++)
+      for (let b = 1; b <= d + 1; b++) {
+        const seat = d + 2 - b;
+        roster.push({ b, seat, room: matchSeat(b, seat).room, w: d });
+      }
+  } else {
+    for (let b = 1; b <= 8; b++)
+      for (let seat = 1; seat <= 3; seat++) {
+        const room = primeList[b] ** seat;
+        if (room <= 27)
+          roster.push({
+            b,
+            seat,
+            room,
+            w: room <= 7 ? 0 : room === 9 ? 1 : room <= 13 ? 2 : room <= 23 ? 3 : room === 25 ? 4 : 5,
+          });
+      }
+  }
+  roster.sort((a, b) => a.room - b.room);
+  for (const r of roster) {
+    const group = roster.filter((other) => other.w === r.w);
+    r.index = group.indexOf(r);
+    r.depart = batchStart(r.w);
+    r.end = r.depart + 3.95;
+  }
+  duration = batchStart(waves() - 1) + 7.35;
+}
+function original(n) {
+  return slide === 16 ? n * (lines + 1) : slide === 17 ? 2 * n : 2 ** n;
+}
+function runSetup() {
+  const on = activeRun();
+  $("transport").hidden = $("groupBar").hidden = !on;
+  $("deck").classList.toggle("inRun", on);
+  if (plaza) plaza.root.visible = on;
+  if (ground) ground.visible = !on;
+  if (!on) return;
+  makePlan();
+  playTime = reduced.matches ? duration : 0;
+  playing = !reduced.matches;
+  lastTime = 0;
+  $("scrub").max = duration;
+  $("choices").hidden = slide !== 16;
+  $("choices")
+    .querySelectorAll("button")
+    .forEach((el, i) => el.setAttribute("aria-pressed", i + 2 === lines));
+  $("speed").textContent = rate + "×";
+  if (slide === 16) $("heading").textContent = "รถ " + lines + " คัน คนไม่สิ้นสุด";
+}
+function controls() {
+  $("scrub").value = playTime;
+  const caption =
+    playTime < 1.75
+      ? "รถกำลังเข้าจอด"
+      : playTime < 3.8
+        ? "แขกเดิมย้ายไปห้อง " + [1, 2, 3].map(original).join(", ") + " …"
+        : null;
+  const group = Math.min(waves() - 1, Math.max(0, Math.floor((playTime - 3.8) / interval())));
+  const rs = roster.filter((r) => r.w === group);
+  const msg =
+    caption ||
+    (playTime > duration - 1.8
+      ? "จัดแบบนี้ต่อไปได้ทุกชุด"
+      : (slide === 17 ? "ผลรวม " + (group + 2) : slide === 16 ? "ที่นั่ง " + (group + 1) : "ชุด " + (group + 1)) +
+        "  →  ห้อง " +
+        rs.map((x) => x.room).join(", "));
+  if ($("live").textContent !== msg) $("live").textContent = msg;
+  const state = playing ? "หยุดชั่วคราว" : playTime >= duration ? "เล่นใหม่" : "เล่นต่อ";
+  $("pause").setAttribute("aria-label", state);
+  $("pause").title = state;
+  $("pause").classList.toggle("running", playing);
+}
+function redraw() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(tick);
+}
+function togglePlay() {
+  if (playTime >= duration) {
+    playTime = 0;
+    playing = true;
+  } else playing = !playing;
+  lastTime = 0;
+  redraw();
+}
+function setupTransport() {
+  $("pause").onclick = togglePlay;
+  $("speed").onclick = () => {
+    rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : rate === 2 ? 0.5 : 1;
+    $("speed").textContent = rate + "×";
+  };
+  $("scrub").oninput = () => {
+    playing = false;
+    playTime = +$("scrub").value;
+    redraw();
+  };
+  for (let n = 2; n <= 5; n++) {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.setAttribute("aria-label", n + " คัน");
+    b.onclick = () => {
+      lines = n;
+      runSetup();
+      redraw();
+    };
+    $("choices").append(b);
+  }
+}
+function transportFrame(now) {
+  if (playing && lastTime)
+    playTime = Math.min(duration, playTime + Math.min(0.22, (now - lastTime) / 1000) * rate);
+  lastTime = now;
+  if (playTime >= duration) playing = false;
+  controls();
+  if (failed) flatRun();
+  else drawRun();
+  frame = playing ? requestAnimationFrame(tick) : 0;
+}
+function tag(text, color, w, h) {
+  const map = canvasMap(256, 100, (c) => {
+    c.beginPath();
+    c.roundRect(4, 4, 248, 92, 34);
+    c.fillStyle = color;
+    c.fill();
+    c.lineWidth = 6;
+    c.strokeStyle = "#fff6da";
+    c.stroke();
+    c.fillStyle = "#fffef5";
+    c.font = "bold 70px Arial";
+    c.textAlign = "center";
+    c.fillText(text, 128, 75);
+  });
+  const m = new T.Sprite(
+    new T.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false }),
+  );
+  m.scale.set(w, h, 1);
+  m.renderOrder = 12;
+  return m;
+}
+function createPlaza() {
+  const root = new T.Group();
+  scene.add(root);
+  const coaches = [],
+    walkers = [],
+    marks = [];
+  const g = [];
+  box(g, 0x74837d, 55, -0.23, 10.2, 119, 0.42, 13);
+  box(g, 0xc7956c, 55, -0.065, 5.62, 119, 0.126, 3.6);
+  box(g, 0xe5c496, 55, 0.008, 5.58, 119, 0.024, 3.34);
+  box(g, 0xdfaf65, 55, 0.013, 7.29, 119, 0.05, 0.13);
+  for (let j = 0; j < 35; j++) {
+    box(g, 0xd8b58e, j * S - 1.625, 0.024, 5.52, 0.027, 0.012, 3.4);
+    box(g, 0x9d251c, j * S, 0.031, 4.37, 1.02, 0.035, 1.34);
+    for (const d of [-1, 1]) box(g, 0xeab15f, j * S + d * 0.44, 0.052, 4.37, 0.023, 0.01, 1.34);
+  }
+  for (let j = 0; j < 28; j++) box(g, 0xffebbf, slot(j + 1) + 2.16, -0.005, 11.84, 0.088, 0.015, 8.7, 0);
+  const floor = solid(g);
+  floor.castShadow = false;
+  root.add(floor);
+  for (let i = 0; i < 28; i++) {
+    const bus = coach(colors[i % 10]);
+    root.add(bus);
+    bus.rotation.y = -1.38;
+    const h = [];
+    box(h, 0x202e30, 0.73, 1.17, 1.28, 0.97, 1.94, 0.06, 0.028);
+    box(h, 0x674531, 0.73, 0.2, 1.44, 0.97, 0.2, 0.4);
+    box(h, 0xffe0a3, 0.73, 0.306, 1.44, 0.97, 0.022, 0.38);
+    const gate = solid(h);
+    bus.add(gate);
+    const frameParts = [];
+    box(frameParts, colors[i % 10], 0, 0.04, 0, 0.94, 1.94, 0.055, 0.02);
+    box(frameParts, 0x30575c, 0, 0.32, 0.064, 0.76, 1.15, 0.045);
+    box(frameParts, 0xf9bf6a, 0, -0.42, 0.06, 0.76, 0.07, 0.065);
+    const gatePanel = solid(frameParts);
+    bus.add(gatePanel);
+    const number = plane(
+      canvasMap(256, 160, (c) => {
+        c.fillStyle = "#ffeecd";
+        c.textAlign = "center";
+        c.font = "bold 129px Arial";
+        c.fillText(pad(i + 1), 128, 127);
+      }),
+      0.92,
+      0.58,
+      -0.127,
+      0.85,
+      0,
+    );
+    number.rotation.y = -PI / 2;
+    bus.add(number);
+    const badge = tag(pad(i + 1), cssInk(i + 1), 1.56, 0.68);
+    badge.position.set(1.46, 2.64, 0);
+    bus.add(badge);
+    coaches.push({ bus, gatePanel });
+  }
+  const figures = colors.map((col, i) => person(true, i % 4, col));
+  for (let i = 0; i < 20; i++) {
+    const ring = new T.Mesh(
+      new T.RingGeometry(0.64, 0.695, 40),
+      new T.MeshBasicMaterial({ color: 0xffea9e, side: T.DoubleSide }),
+    );
+    ring.rotation.x = -PI / 2;
+    root.add(ring);
+    const trail = new T.Mesh(
+      new T.PlaneGeometry(1, 0.095),
+      new T.MeshBasicMaterial({ transparent: true, depthWrite: false }),
+    );
+    trail.rotation.x = -PI / 2;
+    root.add(trail);
+    walkers.push({ ring, trail });
+    marks.push(null);
+  }
+  plaza = { root, coaches, walkers, figures, marks };
+}
+function flight(r, t) {
+  const f = clamp((t - r.depart) / 3.95),
+    x = slot(r.b),
+    X = (r.room - 1) * S;
+  const lane = 6.58 - 0.26 * r.index;
+  const out = smooth(f / 0.155),
+    down = smooth((f - 0.12) / 0.205),
+    cross = smooth((f - 0.29) / 0.43),
+    home = smooth((f - 0.69) / 0.31);
+  const a = mix(x - 0.97, x - 1.66, out),
+    z = mix(8.84, lane, down);
+  const px = mix(a, X, cross),
+    pz = mix(z, 1.15, home);
+  const turn =
+    -PI / 2 -
+    (PI / 2) * smooth(f / 0.18) +
+    (X >= x ? -0.5 : 0.5) * PI * (smooth((f - 0.23) / 0.14) - smooth((f - 0.63) / 0.15)) +
+    PI * smooth((f - 0.89) / 0.11);
+  return { px, pz, turn, f, phase: f * 56 };
+}
+function viewPosition() {
+  let x = slide === 16 ? (lines - 1) * 2 : 7;
+  for (let w = 0; w < waves(); w++) {
+    const rs = roster.filter((r) => r.w === w),
+      start = batchStart(w);
+    const begin = rs.reduce((sum, r) => sum + slot(r.b) - 1.4, 0) / rs.length;
+    x = mix(x, begin, ease((playTime - start + interval() - 4.12) / (interval() - 3.88)));
+    let mid = rs.reduce((sum, r) => sum + flight(r, playTime).px, 0) / rs.length;
+    x = mix(x, mid, ease((playTime - start) / 0.36));
+  }
+  return x;
+}
+function drawRun() {
+  if (!plaza) createPlaza();
+  const { root, coaches, walkers, figures } = plaza;
+  root.visible = true;
+  sign.visible = ground.visible = false;
+  const t = playTime,
+    first = ease(t / 3.4),
+    last = ease((t - duration + 2.25) / 2.25),
+    moving = 1 - last;
+  const w = Math.min(waves() - 1, Math.max(0, Math.floor((playTime - 3.8) / interval())));
+  const rs = roster.filter((r) => r.w === w);
+  const expand = smooth((t - batchStart(w) - 0.22) / 1.44);
+  const span = (rs.at(-1).room - rs[0].room) * S;
+  const act = smooth((t - 3.6) / 1.4);
+  const target = viewPosition();
+  const reset = ease((t - batchStart(w) - 4.02) / (interval() - 4.02));
+  const span0 = rs.length * 4.05 + 2;
+  const nextSpan = roster.filter((r) => r.w === w + 1).length * 4.05 + 2;
+  const range = mix(
+    mix(mix(Math.max(13, span0), Math.max(13, span + 6.8), expand), Math.max(13, nextSpan), reset),
+    mobile ? 11.5 : 20,
+    last,
+  );
+
+  const center = Math.max(target, Math.max(mobile ? 0 : (wide / high) * 21, range) * 0.39 - 1.45);
+  const d = 34,
+    angle = ((19 - 14 * first + last * 9) * PI) / 180,
+    pitch = ((27 + first * 11 - 23 * last) * PI) / 180;
+  const z = mix(5.04, 1.55, last),
+    scale = Math.min(wide / range, high / mix(mobile ? 19.8 : 23.5, 13.4, last));
+  camera.position.set(
+    center - d * Math.sin(angle) * Math.cos(pitch),
+    1.35 + d * Math.sin(pitch),
+    z + d * Math.cos(angle) * Math.cos(pitch),
+  );
+  camera.lookAt(center, 1.35, z);
+  camera.fov = (360 / PI) * Math.atan(high / 2 / scale / d);
+  camera.setViewOffset(wide, high, 0, -high * (mobile ? 0.032 : 0.017), wide, high);
+  scene.fog.near = d + 7;
+  scene.fog.far = d + 26;
+  sun.target.position.set(center, 0, 4);
+  sun.position.set(center - 5, 14, 10);
+  const left = Math.max(-2, center - (wide / scale) * 0.62 - 3),
+    right = center + (wide / scale) * 0.68 + 2;
+  for (let i = 0; i < N; i++) {
+    const r = rooms[i],
+      a = guests[i];
+    arrivals[i].visible = false;
+    const x = i * S,
+      old = original(i + 1);
+    r.visible = x >= left && x <= right;
+    if (r.visible) {
+      labelRoom(r, i + 1);
+      r.position.x = x;
+      r.number.scale.setScalar(1);
+      const entry = roster.find((e) => e.room === i + 1);
+      const reserved =
+        slide === 16
+          ? (i + 1) % (lines + 1) === 0
+          : slide === 17
+            ? (i + 1) % 2 === 0
+            : Number.isInteger(Math.log2(i + 1)) && i > 0;
+      const opening = reserved
+        ? 0
+        : smooth((t - 2.66) / 0.86) * (entry ? 1 - smooth((t - entry.end + 0.79) / 0.68) : 1);
+      setOpen(r, opening);
+    }
+    const shift = ease((t - 1.36) / 2.12),
+      path = (old - i - 1) * S * shift,
+      walk = Math.sin(shift * PI);
+    a.visible = i < 18 && x + path >= left && x + path <= right;
+    if (a.visible)
+      move(
+        a,
+        x + path,
+        1.15 + 0.94 * walk,
+        -0.12 + 1.67 * smooth(walk * 3),
+        Math.sqrt(walk),
+        path * 4.2,
+        0.94,
+      );
+  }
+  coaches.forEach(({ bus, gatePanel }, i) => {
+    const x = slot(i + 1),
+      stop = 1 - ease((t - 0.18 * Math.min(10, i)) / 1.84);
+    bus.position.set(x + 2.6 * stop, 0, 8.4 + stop * 13 + last * 12);
+    bus.visible = (slide !== 16 || i < lines) && x >= left - 5 && x < right + 3 && last < 0.96;
+    gatePanel.position.set(0.73 + 0.98 * smooth((t - 2.83 - i * 0.11) / 0.58), 1.13, 1.345);
+  });
+  walkers.forEach((item, i) => {
+    const r = roster[i];
+    if (!r) {
+      if (item.actor) item.actor.visible = false;
+      item.ring.visible = false;
+      item.trail.visible = false;
+      return;
+    }
+    if (item.code !== r.b + "-" + r.seat) {
+      if (item.actor) {
+        root.remove(item.actor);
+        item.badge.material.map.dispose();
+        item.badge.material.dispose();
+      }
+      item.actor = figures[r.b - 1].clone();
+      root.add(item.actor);
+      item.code = r.b + "-" + r.seat;
+      item.badge = tag(r.b + " · " + r.seat, cssInk(r.b), 1.76, 0.73);
+      item.badge.position.y = 2.37;
+      item.actor.add(item.badge);
+    }
+    const { px, pz, f, turn, phase } = flight(r, t);
+    const a = item.actor;
+    a.visible = f > 0 && px >= left && px <= right;
+    item.ring.visible = a.visible && f < 1;
+    item.trail.visible = a.visible && f > 0.3 && f < 0.74;
+    if (item.trail.visible) {
+      const prev = flight(r, t - 0.39),
+        len = Math.abs(prev.px - px);
+      item.trail.position.set((prev.px + px) / 2, 0.071, pz);
+      item.trail.scale.x = len;
+      item.trail.material.color.set(cssInk(r.b));
+      item.trail.material.opacity = 0.68;
+    }
+    if (!a.visible) return;
+    const gain = smooth(f / 0.082);
+    move(a, px, pz, turn, smooth(f * 12) * smooth((1 - f) * 12), phase, 0.95);
+    a.position.y += 0.24 * (1 - smooth(f * 8));
+    item.badge.visible = f < 0.84 && f > 0.09;
+    item.ring.position.set(px, 0.083, pz);
+    item.ring.material.color.set(cssInk(r.b));
+    item.ring.scale.setScalar(gain);
+  });
+  renderer.render(scene, camera);
+}
+function flatRun() {
+  if (!flat) {
+    flat = document.createElement("canvas");
+    $("scene").replaceChildren(flat);
+  }
+  const c = flat.getContext("2d"),
+    t = playTime;
+  flat.width = 2 * wide;
+  flat.height = 2 * high;
+  c.scale(2, 2);
+  const unit = Math.min(wide / 22, high / 24),
+    mid = Math.max(8, viewPosition());
+  c.translate(wide / 2 - unit * mid, high * 0.51);
+  c.scale(unit, unit);
+  function rect(x, y, w, h, fill) {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.roundRect(x, y, w, h, 0.13);
+    c.fill();
+  }
+  function txt(x, y, n, size = 0.9) {
+    c.fillStyle = "white";
+    c.font = "bold " + size + "px Arial";
+    c.textAlign = "center";
+    c.fillText(n, x, y);
+  }
+  function spot(x, z, color, str) {
+    rect(x - 0.72, z - 5.8, 1.44, 1.32, color);
+    txt(x, z - 4.92, str, 0.62);
+    rect(x - 0.43, z - 6.23, 0.86, 0.63, "#edac75");
+  }
+  for (let i = 0; i < 35; i++) {
+    const x = i * S;
+    rect(x - 1.61, -5.8, 3.23, 3.58, "#e5b587");
+    rect(x - 1.22, -5.53, 2.44, 3.32, "#17524c");
+    txt(x, -4.48, i + 1);
+    spot(mix(x, (original(i + 1) - 1) * S, ease((t - 1.36) / 2.12)), 2.8, "#176da6", i + 1);
+  }
+  for (let i = 1; i <= (slide === 16 ? lines : 28); i++) {
+    let x = slot(i),
+      z = 3.72 + 12 * (1 - ease((t - 0.15 * i) / 2));
+    rect(x - 1.2, z, 2.4, 5, cssInk(i));
+    txt(x, z + 1.06, pad(i));
+    rect(x - 0.9, z + 1.36, 1.8, 1, "#ffeabc");
+  }
+  for (let r of roster) {
+    const { px, pz, f } = flight(r, t);
+    if (f > 0) spot(px, 1.8 + pz * 0.8, cssInk(r.b), r.b + "·" + r.seat);
   }
 }
 
