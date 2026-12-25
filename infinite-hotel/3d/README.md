@@ -16,3 +16,12 @@ npx esbuild src/hotel.js --bundle --format=esm --minify --legal-comments=none --
 ```
 
 See [licenses](LICENSES.txt) for Three.js, Instrument Serif and Noto Sans Thai. The models and textures are generated at runtime.
+
+## Bus assignments
+
+- Scene 6 introduces one bus with infinitely many occupied seats. Scene 10 splits rooms into triples for two buses and the existing guests.
+- Scenes 11–13 use a countably infinite fleet, with countably many seats on each bus. Keep even rooms for existing guests. For positive bus b and seat s, let d = b + s − 2. Exactly d(d + 1)/2 passengers precede this diagonal. The queue number is q = d(d + 1)/2 + b. The assigned odd room is 2q − 1. Each finite diagonal has a distinct contiguous range of queue numbers. The ticket accepts 1 to 999999 in each field.
+- Scene 14 starts a separate arrangement using positive powers of distinct primes. Uniqueness of prime factorization ensures no collisions, though many rooms remain empty.
+- Scenes 15–16 illustrate Cantor’s diagonal argument for all infinite binary strings. Flipping the nth digit of the nth listed string gives an omitted string, for every conceivable list.
+
+Background reading: [Hilbert Hotel, Wolfram MathWorld](https://mathworld.wolfram.com/HilbertHotel.html).

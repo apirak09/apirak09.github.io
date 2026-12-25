@@ -35,10 +35,10 @@ const slides = [
   ],
   ["ห้องแรกที่ว่างลง", "ห้อง 1 เป็นของคุณ", "ไม่มีใครต้องออกจากโรงแรม แค่เปลี่ยนวิธีจัดห้อง เราก็รับแขกเพิ่มได้หนึ่งคน", "โจทย์ต่อไป"],
   [
-    "เมื่อแขกมาไม่สิ้นสุด",
-    "คราวนี้มาไม่สิ้นสุด",
-    "เริ่มจากโรงแรมเต็มอีกครั้ง ถ้าแขกใหม่มาต่อแถวไม่สิ้นสุด จะหาห้องว่างให้ครบได้ยังไง?",
-    "ลองจัดห้องใหม่",
+    "รถหนึ่งคัน ที่นั่งอนันต์",
+    "รถคันนี้ไม่มีที่นั่งสุดท้าย",
+    "โรงแรมเต็มอีกครั้ง คราวนี้มีรถบัสหนึ่งคัน ที่นั่ง 1, 2, 3, … มีคนนั่งครบทุกที่ เราจะรับทุกคนได้ไหม?",
+    "จัดห้องใหม่",
   ],
   [
     "ย้ายไปห้องเลขคู่",
@@ -56,6 +56,48 @@ const slides = [
     "อนันต์ที่นับได้",
     "อนันต์ที่นับได้",
     "ถ้าให้หมายเลข 1, 2, 3, … แก่ทุกคนได้พอดี เราเรียกว่าอนันต์ที่นับได้ แม้รวมแขกสองกลุ่มก็ยังนับแบบนี้ได้",
+    "เพิ่มรถอีกคัน",
+  ],
+  [
+    "รถสองคัน",
+    "ถ้ามาสองคันล่ะ?",
+    "ทั้งสองคันมีที่นั่งไม่สิ้นสุด คราวนี้แบ่งห้องเป็นชุดละ 3 ห้อง แล้วให้แต่ละกลุ่มใช้ตำแหน่งเดิมในทุกชุด",
+    "เพิ่มรถอีก",
+  ],
+  [
+    "รถบัสอนันต์คัน",
+    "รถบัสมาไม่สิ้นสุด",
+    "แต่ละคันมีที่นั่ง 1, 2, 3, … ถ้าแจกห้องให้หมดคันแรกก่อน คันที่ 2 จะไม่มีวันได้ห้อง",
+    "จัดคิวแนวทแยง",
+  ],
+  [
+    "จัดคิวตามแนวทแยง",
+    "ไล่ทีละแนวทแยง",
+    "แขกเดิมอยู่ห้องคู่ จัดคิวเข้าห้องคี่ตามผลบวกของเลขคันกับที่นั่ง ถ้าผลบวกเท่ากันให้คันเลขน้อยมาก่อน",
+    "ลองเลือกที่นั่ง",
+  ],
+  [
+    "ค้นหาห้องจากตั๋ว",
+    "ไม่มีใครตกคิว",
+    "แต่ละแนวมีคนจำนวนจำกัด ทุกที่นั่งจึงถึงคิวในที่สุด ลองเปลี่ยนเลขคันหรือที่นั่งเพื่อดูห้องเลขคี่ที่ได้",
+    "ดูอีกวิธี",
+  ],
+  [
+    "อีกวิธีด้วยจำนวนเฉพาะ",
+    "ใช้จำนวนเฉพาะเป็นรหัส",
+    "แขกเดิมใช้ฐาน 2 รถแต่ละคันใช้ฐาน 3, 5, 7, … ตามลำดับ ยกกำลังด้วยเลขห้องเดิมหรือเลขที่นั่ง",
+    "ขีดจำกัดอยู่ไหน?",
+  ],
+  [
+    "อนันต์ที่ใหญ่กว่า",
+    "มีแขกที่รับไม่ไหวไหม?",
+    "สมมติว่าแขกแต่ละคนมีรหัส 0 กับ 1 ยาวไม่สิ้นสุด และมีแขกครบทุกแบบ ลองเขียนรหัสตามเลขห้องที่จัดให้",
+    "กลับเลขทแยง",
+  ],
+  [
+    "วิธีทแยงของคันทอร์",
+    "มีคนที่หลุดจากรายชื่อเสมอ",
+    "กลับเลขตัวที่ 1 ของห้อง 1 ตัวที่ 2 ของห้อง 2 ไปเรื่อย ๆ รหัสใหม่ต่างจากทุกห้องอย่างน้อยหนึ่งตำแหน่ง",
     "เริ่มอีกครั้ง",
   ],
 ];
@@ -498,6 +540,11 @@ function move(actor, x, z, turn, walk, phase, scale = 1) {
   actor.scale.setScalar(scale);
 }
 function render(t) {
+  if (slide === 5 || slide === 10) {
+    coaches(t);
+    return;
+  }
+  if (slide > 8) return;
   let k = slide,
     back = from > k,
     sec = t / 1000;
@@ -643,7 +690,7 @@ function render(t) {
 }
 const pointer = { x: 0, y: 0 },
   goal = { x: 0, y: 0 };
-const length = [3.4, 3.4, 3.65, 4, 2.35, 3.4, 4.9, 4.6, 2.9];
+const length = [3.4, 3.4, 3.65, 4, 2.35, 3.6, 4.9, 4.6, 2.9, 0, 4, 0, 0, 0, 0, 0];
 function tick(now) {
   let dt = Math.max(0, now - start);
   if (reduced.matches) dt = 60000;
@@ -671,9 +718,9 @@ function pad(n) {
 function go(n, replay = false, initial = false) {
   if (n < 0 || n >= slides.length) return;
   if (!initial && !replay && n === slide) return;
-  from = initial ? n : replay ? [0, 0, 1, 2, 3, 4, 5, 6, 7][n] : slide;
+  from = initial || replay ? Math.max(0, n - 1) : slide;
   slide = n;
-  if (initial && n !== 0) from = [0, 0, 1, 2, 3, 4, 5, 6, 7][n];
+  if (n === 6) from = 6;
   if (n === 8) oldFocus = focus;
   if (n === 0) from = 0;
   if (n === 8 && from !== 7) from = 7;
@@ -709,6 +756,7 @@ function go(n, replay = false, initial = false) {
       );
   }
   $("deck").dataset.page = n;
+  reveal(n);
   const groups = {
     3: ["1 → 2", "2 → 3", "3 → 4"],
     6: ["1 → 2", "2 → 4", "3 → 6"],
@@ -772,6 +820,7 @@ function inspect() {
 // Vector room assignments remain available on devices without WebGL 2.
 let flat;
 function fallback(ms = 10000) {
+  if (slide >= 9 && slide !== 10) return;
   if (!flat) {
     flat = document.createElement("canvas");
     $("scene").replaceChildren(flat);
@@ -786,6 +835,25 @@ function fallback(ms = 10000) {
   const c = flat.getContext("2d");
   c.scale(2, 2);
   const size = Math.min(((side ? 0.54 : 1) * w) / (mobile ? 4.3 : side ? 4.5 : 7.35), h / 5);
+  if (k === 5 || k === 10) {
+    const bw = Math.min(w * 0.84, h * 0.8);
+    c.translate(w * 0.5, h * 0.57);
+    c.scale(bw, bw);
+    for (let i = k === 5 ? 0 : 4; i >= 0; i--) {
+      c.save();
+      c.translate(-0.46 + i * 0.05 + (1 - ease((t - i * 0.16) / 1.7)), (k === 5 ? 0 : 0.18) - i * 0.106);
+      c.scale(1 - i * 0.09, 1 - i * 0.09);
+      rect(0, -0.17, 0.92, 0.27, i % 2 ? "#157565" : "#ac3022", 0.033);
+      for (let j = 0; j < 7; j++) rect(0.139 + j * 0.108, -0.139, 0.088, 0.12, "#ffddb0", 0.012);
+      for (let x of [0.16, 0.74]) rect(x, 0.055, 0.095, 0.095, "#263837", 0.048);
+      c.fillStyle = "#fff3d7";
+      c.font = "bold .062px Georgia";
+      c.fillText(pad(i + 1), 0.026, -0.054);
+      c.fillText("…", 0.827, 0.068);
+      c.restore();
+    }
+    return;
+  }
   c.translate(side ? w * 0.49 : 0, h * (k === 8 && mobile ? 0.65 : 0.55) - size * 0.91);
   c.scale(size, size);
   function rect(x, y, a, b, color, r = 0) {
@@ -840,6 +908,7 @@ function jump(i) {
   go(i);
 }
 function init() {
+  $("total").textContent = pad(slides.length);
   for (let i = 0; i < slides.length; i++) {
     for (let id of ["links", "dots"]) {
       const b = document.createElement("button");
@@ -891,7 +960,7 @@ function init() {
       ArrowLeft: prev,
       PageUp: prev,
       Home: () => go(0),
-      End: () => go(8),
+      End: () => go(slides.length - 1),
       r: replay,
       f: () => $("full").click(),
     }[e.key];
@@ -946,4 +1015,302 @@ function init() {
     if (failed) fallback();
   });
 }
+// The coach has no rear cap in the visible section. Its windows continue into the fog.
+let depot,
+  fleet = [];
+const paint = [0xb82f22, 0x13766b, 0xde8622, 0x32568a, 0x974757];
+function coach(color) {
+  const g = [],
+    bus = new T.Group(),
+    ivory = 0xffe0a0,
+    ink = 0x123336;
+  box(g, color, 12, 1.18, 0, 24, 1.83, 2.04, 0.18);
+  box(g, ivory, 12, 1.76, 0, 24, 1.01, 2.08, 0.17);
+  box(g, color, 12, 2.27, 0, 24, 0.17, 2.01, 0.08);
+  box(g, 0xffdf92, 12, 0.96, 1.025, 23.95, 0.076, 0.032);
+  box(g, 0x71271d, 12, 0.4, 1.025, 23.96, 0.055, 0.038);
+  for (let j = 0; j < 20; j++) {
+    const x = 0.76 + 1.17 * j;
+    box(g, ink, x, 1.75, 1.03, 1.015, 0.78, 0.11, 0.06);
+    box(g, 0x245463, x, 1.75, 1.087, 0.96, 0.714, 0.015);
+    const skin = [0xffb678, 0xae5d32, 0xfcc486][j % 3];
+    box(g, color, x, 1.46, 1.105, 0.44, 0.15, 0.12, 0.05);
+    ball(g, skin, x, 1.705, 1.12, 0.214, 0.212, 0.121);
+    ball(g, 0x39232a, x, 1.85, 1.105, 0.226, 0.157, 0.154);
+    for (let s of [-1, 1]) ball(g, ink, x + s * 0.079, 1.707, 1.24, 0.019, 0.03, 0.017);
+    if (j % 4 === 0 || j % 4 === 3) {
+      cyl(g, 0x222328, x + 0.25, 0.421, 0.92, 0.405, 0.4, 0.405, PI / 2);
+      cyl(g, ivory, x + 0.25, 0.421, 1.135, 0.265, 0.045, 0.265, PI / 2);
+      cyl(g, color, x + 0.25, 0.421, 1.17, 0.16, 0.06, 0.16, PI / 2);
+      cyl(g, gold, x + 0.25, 0.421, 1.21, 0.067, 0.04, 0.067, PI / 2);
+    }
+  }
+  for (let s of [-1, 1]) {
+    box(g, ink, -0.02, 1.649, 0.43 * s, 0.118, 0.794, 0.82, 0.052);
+    box(g, 0x285566, -0.084, 1.649, 0.43 * s, 0.017, 0.68, 0.72);
+    box(g, 0x332324, -0.08, 1.414, 0.43 * s, 0.04, 0.028, 0.5, 0);
+    ball(g, gold, -0.065, 0.822, s * 0.73, 0.119, 0.185, 0.185);
+    ball(g, 0xfff9c6, -0.141, 0.822, s * 0.73, 0.087, 0.132, 0.132);
+  }
+  box(g, 0xffcc73, -0.053, 0.436, 0, 0.22, 0.145, 2.08, 0.052);
+  box(g, 0x173338, -0.079, 0.853, 0, 0.06, 0.652, 0.973, 0.03);
+  box(g, ivory, -0.12, 2.166, 0, 0.157, 0.413, 1.25, 0.066);
+  const mesh = solid(g);
+  mesh.receiveShadow = false;
+  mesh.castShadow = false;
+  bus.add(mesh);
+  bus.add(
+    plane(shadowTex, 29, 3.55, 9.5, -0.014, 0, true, 0.68),
+    plane(shadowTex, 10, 3.3, 3, -0.011, 0, true, 0.73),
+  );
+  return bus;
+}
+function buildDepot() {
+  depot = new T.Scene();
+  depot.fog = new T.Fog(0xfaf6ec, 14, 26);
+  depot.add(new T.HemisphereLight(0xfff6e8, 0xffe4ce, 2));
+  const lamp = new T.DirectionalLight(0xfff3dd, 2.12);
+  lamp.position.set(-7, 10, 6);
+  depot.add(lamp);
+  const models = paint.map(coach);
+  for (let i = 0; i < 12; i++) {
+    const bus = models[i % 5].clone();
+    const sign = plane(
+      canvasMap(256, 96, (c) => {
+        c.fillStyle = "#ffe1a0";
+        c.font = "bold 88px Georgia";
+        c.textAlign = "center";
+        c.fillText(pad(i + 1), 128, 76);
+      }),
+      0.87,
+      0.33,
+      -0.115,
+      0.856,
+      0,
+    );
+    sign.rotation.y = -PI / 2;
+    const dest = plane(
+      canvasMap(256, 96, (c) => {
+        c.fillStyle = "#9b2517";
+        c.font = "bold 104px Georgia";
+        c.textAlign = "center";
+        c.fillText("∞", 128, 80);
+      }),
+      1,
+      0.36,
+      -0.204,
+      2.17,
+      0,
+    );
+    dest.rotation.y = -PI / 2;
+    bus.add(sign, dest);
+    depot.add(bus);
+    fleet.push(bus);
+  }
+}
+function coaches(ms) {
+  if (!depot) buildDepot();
+  const t = ms / 1000,
+    single = slide === 5,
+    count = single ? 1 : 12;
+  const rise = ease(t / 3.5),
+    distance = single ? 10 : 13;
+  const yaw = ((single ? 35 + 12 * rise : 56 - 13 * rise) * PI) / 180;
+  const pitch = ((single ? 11 : 14 + 11 * rise) * PI) / 180;
+  const scale = single ? Math.min(high / 6.8, wide / 7.1) : Math.min(high / 12.4, wide / 11);
+  const ax = single ? 0.8 : 1,
+    az = single ? 0 : -2.2;
+  camera.position.set(
+    ax - distance * Math.cos(pitch) * Math.sin(yaw),
+    1.1 + distance * Math.sin(pitch),
+    az + distance * Math.cos(pitch) * Math.cos(yaw),
+  );
+  camera.lookAt(ax, 1.1, az);
+  camera.fov = (360 / PI) * Math.atan(high / (2 * scale * distance));
+  camera.setViewOffset(
+    wide,
+    high,
+    wide * (single ? 0.244 : 0.102),
+    high * (single ? -0.078 : -0.054),
+    wide,
+    high,
+  );
+  for (let i = 0; i < fleet.length; i++) {
+    const bus = fleet[i];
+    bus.visible = i < count;
+    bus.position.set((1 - ease((t - i * 0.154) / 1.72)) * 13, 0, -i * 3.22);
+  }
+  renderer.render(depot, camera);
+}
+const chart = $("chart");
+
+const pairs = [];
+for (let sum = 2; sum <= 6; sum++) for (let b = 1; b < sum; b++) pairs.push([b, sum - b]);
+function matchSeat(b, s) {
+  const d = b + s - 2,
+    rank = (d * (d + 1)) / 2 + b;
+  return { rank, room: rank * 2 - 1, d };
+}
+let timers = [];
+function after(ms, fn) {
+  if (reduced.matches) fn();
+  else timers.push(setTimeout(fn, ms));
+}
+function reveal(k) {
+  timers.forEach(clearTimeout);
+  timers = [];
+  chart.replaceChildren();
+  const diagram = k >= 9 && k !== 10;
+  chart.hidden = !diagram;
+  $("scene").hidden = diagram;
+  if (!diagram) return;
+  if (k === 9 || k === 13) {
+    const prime = k === 13,
+      values = prime ? [2, 3, 5, 7] : [3, 1, 2];
+    const fmt = (v, j) => (prime ? v ** (j + 1) : v + j * 3);
+    chart.innerHTML =
+      '<div class="alloc">' +
+      values
+        .map(
+          (v, i) =>
+            '<div class="lane lane' +
+            i +
+            '"><strong>' +
+            (i ? "รถคันที่ " + i : "แขกเดิม") +
+            "</strong>" +
+            Array.from(
+              { length: 4 },
+              (_, j) =>
+                '<span style="--i:' +
+                (j * 3 + i) +
+                '">' +
+                (prime ? "<small>" + v + "<sup>" + (j + 1) + "</sup></small>" : "") +
+                fmt(v, j) +
+                "</span>",
+            ).join("") +
+            "<em>…</em></div>",
+        )
+        .join("") +
+      '</div><div class="explain">' +
+      (prime
+        ? "ฐานต่างกันจึงไม่ชนกัน เพราะทุกฐานเป็นจำนวนเฉพาะ ห้อง 1, 6 และ 10 ยังว่าง"
+        : "ถ้ามีรถ 3 คัน ก็แบ่งชุดละ 4 ห้อง เพราะต้องนับแขกเดิมอีกหนึ่งกลุ่ม") +
+      "</div>";
+  }
+  if (k === 11) {
+    let body = '<div class="grid"><small>คัน / ที่นั่ง</small>';
+    for (let s = 1; s <= 5; s++) body += "<strong>" + s + "</strong>";
+    for (let b = 1; b <= 5; b++) {
+      body += "<strong>รถ " + b + "</strong>";
+      for (let s = 1; s <= 5; s++) {
+        const { rank, room, d } = matchSeat(b, s);
+        body +=
+          '<button aria-label="รถ ' +
+          b +
+          " ที่นั่ง " +
+          s +
+          " ห้อง " +
+          room +
+          '" data-diag="' +
+          d +
+          '" data-b="' +
+          b +
+          '" data-s="' +
+          s +
+          '" data-r="' +
+          rank +
+          '">' +
+          room +
+          "</button>";
+      }
+    }
+    chart.innerHTML =
+      body +
+      '</div><output id="reading"></output><div class="explain">ตัวเลขในตารางคือเลขห้อง · แตะช่องเพื่อดูคิว</div>';
+    const cells = Array.from(chart.querySelectorAll("button"));
+    function select(b, s) {
+      const { rank, room, d } = matchSeat(b, s);
+      for (let el of cells) {
+        el.classList.toggle("visited", +el.dataset.r < rank);
+        el.classList.toggle("on", +el.dataset.diag === d);
+        el.setAttribute("aria-pressed", String(+el.dataset.r === rank));
+      }
+      $("reading").textContent = "รถ " + b + " · ที่นั่ง " + s + "  →  คิว " + rank + "  →  ห้อง " + room;
+    }
+    cells.forEach(
+      (el) =>
+        (el.onclick = () => {
+          timers.forEach(clearTimeout);
+          select(+el.dataset.b, +el.dataset.s);
+        }),
+    );
+    if (reduced.matches) select(2, 2);
+    else select(1, 1);
+    if (!reduced.matches) pairs.forEach(([b, s], i) => after(i * 730, () => select(b, s)));
+  }
+  if (k === 12) {
+    chart.innerHTML =
+      '<div class="ticket"><div class="ticketBody"><strong>Hilbert’s Express</strong><div class="fields"><label>รถคันที่<input id="coach" inputmode="numeric" maxlength="6" value="3"></label><label>ที่นั่ง<input id="seat" inputmode="numeric" maxlength="6" value="2"></label></div></div><div class="stub">ห้องพัก<output id="assigned" aria-live="polite"></output></div></div><div id="proof" class="explain"></div>';
+    function assign() {
+      let [b, s] = [$("coach").value, $("seat").value];
+      if ([b, s].some((x) => !/^\d{1,6}$/.test(x) || +x === 0)) {
+        $("assigned").textContent = "—";
+        $("proof").textContent = "กรอกตัวเลข 1 ถึง 999,999 ทั้งสองช่อง";
+        return;
+      }
+      b = +b;
+      s = +s;
+      let { rank, room, d } = matchSeat(b, s);
+      let num = (x) => x.toLocaleString("en-US");
+      $("assigned").textContent = num(room);
+      $("assigned").style.fontSize = room >= 1000000 ? "1.15em" : room >= 1000 ? "1.8em" : "3.4em";
+      $("proof").textContent =
+        "ก่อนแนวนี้มี " +
+        num(rank - b) +
+        " คน คุณอยู่ลำดับที่ " +
+        num(b) +
+        " ในแนวนี้ จึงได้คิว " +
+        num(rank) +
+        " และห้องเลขคี่ลำดับที่ " +
+        num(rank);
+    }
+    for (const id of ["coach", "seat"]) {
+      $(id).oninput = assign;
+      $(id).onfocus = () => $(id).select();
+    }
+    assign();
+  }
+  if (k === 14 || k === 15) {
+    const flip = k === 15,
+      bitRows = ["01101", "10011", "00100", "01011", "11000"];
+    let html = '<div class="bits">';
+    bitRows.forEach((row, i) => {
+      html +=
+        "<div><strong>ห้อง " +
+        (i + 1) +
+        "</strong>" +
+        [...row]
+          .map(
+            (val, j) =>
+              '<span class="' + (i === j ? "chosen" : "") + '" style="--i:' + i + '">' + val + "</span>",
+          )
+          .join("") +
+        "…</div>";
+    });
+    html += '<div class="continued">⋮</div>';
+    if (flip)
+      html +=
+        '<div class="missing"><strong>รหัสใหม่</strong>' +
+        bitRows.map((r, i) => '<span style="--i:' + i + '">' + (1 - Number(r[i])) + "</span>").join("") +
+        "…</div>";
+    chart.innerHTML =
+      html +
+      '</div><div class="explain">' +
+      (flip
+        ? "ไม่ว่าจะจัดรายชื่ออย่างไร ก็สร้างรหัสที่ขาดไปได้เสมอ นี่คืออนันต์ที่นับไม่ได้"
+        : "ตารางนี้แสดงแค่ 5 ตำแหน่งแรกของ 5 ห้องแรก ลองมองตามจุดสีแดง") +
+      "</div>";
+  }
+}
+
 init();
