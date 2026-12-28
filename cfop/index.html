@@ -104,11 +104,13 @@ body.basic aside.expand .stage{height:auto}
 nav{white-space:nowrap;gap:clamp(7px,1.55vw,26px)}.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}.track>*{border:1px solid #dce0eb;padding:16px;border-radius:16px;background:white;font-size:14px}.track strong{display:block;font-size:19px;margin:6px 0}.track a:hover,.track .here{background:#254ee8;color:white}.track input{height:44px;border:1px solid #ccd3df;border-radius:8px;padding:6px;font-size:17px}#sheet h2{margin:32px 0 12px}#sheet .track h2{margin:4px 0}#sheet details{max-width:800px}#sheet summary{cursor:pointer}#sheet .grid{margin-bottom:22px}
 @media(max-width:920px){nav{gap:6px;font-size:12px}.track{grid-template-columns:repeat(2,minmax(0,1fr))}.track>*{padding:12px}.track strong{font-size:16px}}
 @media(max-width:500px){nav{font-size:clamp(10px,2.83vw,13px);gap:3px;overflow-x:auto}.track small{letter-spacing:0;font-size:10px}}
-</style>
+.welcome{display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:28px;margin:30px 0 52px}.welcome h1{line-height:1.22!important;letter-spacing:-.04em!important}.film{background:linear-gradient(125deg,#e1ebff,#eef3ff);border-radius:26px;display:flex;padding:36px 8px;align-items:center;color:#2348bc}.film div{width:33.333%;text-align:center}.film canvas{width:100%;display:block}.film b{font-size:14px}.syllabus .links{justify-content:space-between}.unit{display:grid;grid-template-columns:48px 90px 1fr 40px;align-items:center;gap:20px;border-top:1px solid var(--line);padding:9px 16px}.unit canvas{width:100%}.unit strong{font-size:21px}.unit small{display:block;color:#585e69;font:15px 'Noto Sans Thai',sans-serif;letter-spacing:0}.unit span,.unit b{color:var(--blue);font-weight:700}.unit:hover,.shelf,.checkF{background:#edf2ff;border-radius:18px}.shelf,.checkF{padding:22px;margin:26px 0}.shelf h2{margin:0!important}.chapterline,#pickF{display:flex;gap:6px}.chapterline a,#pickF button,.checkF button{background:white;border:1px solid #d6ddeb;border-radius:12px;padding:8px 12px;color:#2545aa;font-weight:600}.chapterline a{flex:1;text-align:center;padding:7px 0}.chapterline .now,#pickF .now,.checkF button:hover{background:var(--blue);color:white}.checkF button{display:block;width:100%;margin-top:8px}.tutoring #heading h1{font-size:clamp(30px,3.4vw,53px);line-height:1.35;letter-spacing:-.035em;margin:10px 0 16px}.tutoring .stage{height:clamp(275px,41vh,400px)}#pickF,#inspectF,#goF{display:none}.tutoring #pickF:not(:empty){display:flex;justify-content:center;padding:8px;font-size:14px}.tutoring #inspectF{display:block;font-size:13px;color:#385394;text-align:center;background:#edf2ff;padding:6px}.tutoring #goF{display:block;background:var(--blue);color:white;border-radius:12px;padding:10px;width:100%;margin-top:10px;font-weight:600}.tutoring .player{padding:12px 18px}.tutoring .strip{position:relative;overflow:auto}.tutoring #caption{min-height:50px}.tutoring aside:not(.expand){max-height:96vh;overflow:auto}#passF:disabled{opacity:.45}.tutoring main{padding-top:22px}.tutoring .expand .stage{height:auto}
+@media(max-width:780px){.welcome{grid-template-columns:1fr;margin:16px 0 28px;gap:20px}.film{padding:18px 2px}.film b{font-size:11px}.unit{grid-template-columns:24px 62px 1fr 16px;gap:6px;padding:9px 0}.unit strong{font-size:17px}.unit small{font-size:13px}.tutoring aside:not(.expand){max-height:none}.tutoring .stage{height:clamp(246px,34vh,355px)}.tutoring main{gap:12px;padding-top:12px}.tutoring #heading h1{font-size:27px;margin:2px 0 9px}.tutoring .player{padding:10px 12px}.tutoring #inspectF{font-size:12px}.tutoring #caption{font-size:14px}.tutoring #caseback{margin:0}.tutoring .chapterline{width:100%}}#hintF{font-size:15px;line-height:1.55;margin-top:14px;color:#385394}.tutoring #heading #caseback+h1{font-size:clamp(28px,3.4vw,50px);margin:6px 0 14px}.tutoring .stage canvas{touch-action:none}
+@media(max-width:780px){#hintF{font-size:14px;margin-top:9px}.tutoring #heading #caseback+h1{margin:0 0 8px}.tutoring .stage{height:clamp(255px,35vh,360px)}}</style>
 <header><div><a class="brand" href="#overview"><svg viewBox="0 0 36 40" fill="#254ee8"><path d="M18 1 34 10 18 19 2 10Z M1 12 17 21V39L1 30Z M35 12 19 21V39L35 30Z"/><path stroke="#faf9f5" stroke-width="2" d="m9 5 17 10v20M1 21l16 9 18-10"/></svg>Turnform</a><nav></nav><button class="guide" onclick="guide()" id="guide"></button></div></header>
 <section id="steps" hidden></section><section id="sheet" hidden></section><main><article><div id="heading"></div><section id="intro"><div id="list"></div><div class="links"><a class="primary" href="#cross">เริ่มฝึก Cross</a><a class="ghost" id="go"></a></div></section><section id="lesson"></section></article>
-<aside><div class="stage"><canvas id="cube" aria-label="ลูกบาศก์สามมิติ ลากเพื่อเปลี่ยนมุมมอง"></canvas><div class="topbar"><small id="label"></small><div class="tools"><button class="round" id="resetView" title="คืนมุมมอง"></button><button class="round" id="expand" title="ขยายภาพ"></button></div></div><div class="views"></div></div>
-<div class="player"><div id="letters"></div><div class="links"><span id="status" aria-live="polite"></span><small id="count"></small></div><div id="caption"></div><input type="range" min="0" value="0" aria-label="เลื่อนจังหวะ"><div class="strip"></div><div class="controls"><button id="restart" title="เริ่มใหม่"></button><div class="tools"><button id="prev" title="ย้อนหนึ่งจังหวะ"></button><button class="play" title="เล่นหรือหยุด"></button><button id="next" title="ถัดไปหนึ่งจังหวะ"></button></div><select id="speed" aria-label="ความเร็ว"><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select></div><button id="nextStage" hidden></button></div></aside></main>
+<aside><div id="pickF"></div><div class="stage"><canvas id="cube" aria-label="ลูกบาศก์สามมิติ ลากเพื่อเปลี่ยนมุมมอง"></canvas><div class="topbar"><small id="label"></small><div class="tools"><button class="round" id="resetView" title="คืนมุมมอง"></button><button class="round" id="expand" title="ขยายภาพ"></button></div></div><div class="views"></div></div>
+<div id="inspectF"></div><div class="player"><div id="letters"></div><div class="links"><span id="status" aria-live="polite"></span><small id="count"></small></div><div id="caption"></div><input type="range" min="0" value="0" aria-label="เลื่อนจังหวะ"><div class="strip"></div><div class="controls"><button id="restart" title="เริ่มใหม่"></button><div class="tools"><button id="prev" title="ย้อนหนึ่งจังหวะ"></button><button class="play" title="เล่นหรือหยุด"></button><button id="next" title="ถัดไปหนึ่งจังหวะ"></button></div><select id="speed" aria-label="ความเร็ว"><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select></div><button id="goF" onclick="playF()"></button><button id="nextStage" hidden></button></div></aside></main>
 <footer><span>TURNFORM &nbsp; / &nbsp; 3×3</span><a href="https://cubedojang.com" target="_blank" rel="noopener">CUBEDOJANG · ALGS ↗</a></footer>
 <dialog><div class="links"><h3></h3><button class="round" onclick="this.closest('dialog').close()" aria-label="ปิด">✕</button></div><div id="body"></div></dialog>
 <script>
@@ -157,7 +159,7 @@ function draw(c,a,y=yaw,x=pitch,mode=-1){
  if(!w||!h)return
  let ratio=live?Math.min(devicePixelRatio,2.5):1
  if(live&&(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio))){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}
- let g=c.getContext('2d'),scale=live?Math.min(w*.18,h*(page===5?.138:.157)):Math.min(w,h)*.193
+ let g=c.getContext('2d'),scale=live?Math.min(w*.18,h*((page===5||tutor) ? .138 : .157)):Math.min(w,h)*.193
  g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h)
  g.translate(w/2,h*.493)
  if(live){g.save();g.translate(0,scale*2.02);g.scale(1,.155);let sh=g.createRadialGradient(0,0,0,0,0,scale*2);sh.addColorStop(0,'#1e396143');sh.addColorStop(1,'#29458000');g.fillStyle=sh;g.fillRect(-scale*2,-scale*2,4*scale,4*scale);g.restore()}
@@ -239,7 +241,7 @@ let page=0,seq=[],states=[],pos=0,playing=false,raf,gen=0,which=0,library=false
 const slider=$('input'),play=$('.play')
 function pause(){
  playing=false;cancelAnimationFrame(raf);gen++;play.innerHTML=icon('play')
- if(states[pos])paint(states[pos])
+ if(states[pos])paint(states[pos]);if(tutor)cueF()
 }
 function sync(){
  slider.value=pos;$('#count').textContent=pos+' / '+seq.length
@@ -248,7 +250,7 @@ function sync(){
  updateText(m)
  let bar=$('.strip')
  ;[...bar.children].forEach((b,i)=>{b.className=i==pos?'active':i<pos?'passed':'';if(i===pos)bar.scrollLeft=0})
- paint(states[pos])
+ paint(states[pos]);if(tutor)cueF()
 }
 function jump(i){pause();pos=Math.max(0,Math.min(seq.length,i));sync();if(!page&&which<2||page===5&&which===1)camera()}
 function advance(dir=1){
@@ -259,11 +261,11 @@ function advance(dir=1){
  if(gen!==id)return
  let k=Math.min(1,Math.max(0,(time-begin)/duration))
  if(k<1){let t=Math.min(1,k*1.22);paint(move(states[pos],m,t*t*(3-2*t)));raf=requestAnimationFrame(tick)}
- else{pos=end;sync();let resume=()=>{if(playing&&pos<seq.length)advance();else pause()};if(page===5&&which===1&&pos===4)camera();if((!page&&which===1&&Math.floor(pos/4)!==Math.floor((pos-dir)/4)&&pos<16)||((page===1||(!page&&which===0))&&pos===seq.length))follow(resume);else resume()}
+ else{pos=end;sync();if(tutor&&tutor.cuts.some(c=>c[0]===pos))return pause();let resume=()=>{if(playing&&pos<seq.length)advance();else pause()};if(page===5&&which===1&&pos===4)camera();if((!page&&which===1&&Math.floor(pos/4)!==Math.floor((pos-dir)/4)&&pos<16)||((page===1||(!page&&which===0))&&pos===seq.length))follow(resume);else resume()}
  }
  raf=requestAnimationFrame(tick)
 }
-play.onclick=()=>{if(playing)return pause();pause();if(pos===seq.length){jump(0);camera()};playing=true;play.innerHTML=icon('pause');advance()}
+play.onclick=()=>{if(tutor&&tutor.piece!=='pair')spotF(3,all('#pickF button')[3]);if(playing)return pause();pause();if(pos===seq.length){jump(0);camera()};playing=true;play.innerHTML=icon('pause');advance()}
 $('#prev').onclick=()=>{pause();advance(-1)}
 $('#next').onclick=()=>{pause();advance()}
 $('#restart').onclick=()=>{jump(0);camera()}
@@ -291,6 +293,12 @@ const faceOf=o=>[0,1,2,3,4,5].find(j=>dot(o.n,normal(j))===1)
 const caseName=(p,i)=>p===4?permNames[i]+' Perm':p===1?labels[i]:titles[p]+' '+String(i+1).padStart(2,'0')
 let focusMode=true
 function visiblePiece(o){
+ if(tutor){
+ let [x,y,z]=setup[o.id].p
+ if(tutor.n===6)return y<=0
+ let goal=x===(tutor.mirror?-1:1)&&z===1
+ return dot(setup[o.id].p,setup[o.id].p)===1||goal&&y<=0&&(tutor.piece==='edge'?y===0:tutor.piece==='corner'?y===-1:true)||y===-1&&Math.abs(x)+Math.abs(z)===1&&tutor.piece==='pair'
+ }
  if(mask30(training,setup[o.id].p))return false
  if(page===5)return basicVisible(o,which)
  const p=setup[o.id].p,n=dot(p,p),step=page||which+1
@@ -305,6 +313,7 @@ function visiblePiece(o){
  return step===4||p[1]!==1||o.i===2
 }
 function camera(){
+ if(tutor)return view(tutor.mirror?.63:-.63,.68)
  if(page===5)return view(-.63,which===1&&pos===seq.length?-.7:which<2||which>3?.68:.44)
  if(!page&&which===1)view(-2.33-Math.min(3,Math.floor(pos/4))*Math.PI/2,.53)
  else if((page===1||!page&&which===0)&&pos===seq.length)view(-.58,-.77)
@@ -346,6 +355,7 @@ function picture(c,p,a){
 function sheet(p){
  let data=banks[p]
  $('#sheet').innerHTML='<div class="tag">0'+p+' / 04　·　'+data.length+' '+(p===1?'EXAMPLES':'CASES')+'</div><h1>'+titles[p]+' <em>'+(p>=3?'Full':'3×3')+'</em></h1><p>'+lessons[p-1]+' '+['','ลองเริ่มจากขอบเดียว แล้วฝึกลงทั้งสี่ขอบในภาพสุดท้าย','ถือเขียวไว้หน้า ส้มอยู่ขวา มองเฉพาะมุมขาว–เขียว–ส้มและขอบเขียว–ส้มในภาพ','หมุนทั้งลูกในแนวนอนให้ลายตรงภาพ สีเทาคือช่องที่ไม่ใช่สีเหลือง','ลูกศรบอกตำแหน่งปลายทางของชิ้นที่ต้องย้าย ดูแถบสีด้านข้างประกอบด้วย'][p]+'</p><div class="links"><span>'+(p>=3?'มองจากด้านบน · ขอบล่างของภาพคือด้านหน้า':'ขาวอยู่ล่าง · เขียวอยู่หน้า')+'　เลือกภาพเพื่อดูวิธีหมุน</span><a href="#overview/'+p+'">ดูขั้น '+ 'CFOP'[p-1]+' แบบเคลื่อนไหว ↗</a></div><div class="grid"></div><a class="primary" href="#'+routes[(p+1)%5]+'">'+(p===4?'ดูทั้งสี่ขั้น':'ต่อไป · '+titles[p+1])+icon('arrow')+'</a>'
+ if(p===2)$('#sheet h1').insertAdjacentHTML('afterend','<a class="primary" href="#sub30/1">เรียน Intuitive F2L ทีละขั้น →</a>')
  data.forEach((s,i)=>{
  let b=document.createElement('a');b.href='#'+routes[p]+'/'+(i+1)
  b.innerHTML='<small>'+caseName(p,i)+'</small><canvas width="200" height="200"></canvas><b>'+s+'</b>'
@@ -554,7 +564,7 @@ const ll=[
 ['Z Perm','ไม่มีด้านที่ครบ แต่ขอบหน้าต้องไปซ้ายและขอบขวาไปหลัง ถ้าขอบหน้าต้องไปขวา ให้หมุนทั้งลูกในแนวนอนหนึ่งครั้ง สูตรนี้รวม U′ ปิดท้ายแล้ว']
 ]
 const sections=[
-['01','Intuitive F2L','41 ภาพ · 7 กลุ่ม','จับคู่จากสีและตำแหน่ง'],
+['01','Intuitive F2L','7 บทฝึก','จับคู่จากสีและตำแหน่ง'],
 ['02','2-Look OLL','3 + 7 สูตร','ทำกากบาทแล้วพลิกมุม'],
 ['03','2-Look PLL','2 + 4 สูตร','จัดมุมแล้วค่อยจัดขอบ'],
 ['04','Sub-30','8 สัปดาห์','แผนซ้อมและบันทึกเวลา']]
@@ -568,8 +578,8 @@ const theory=[
 
 const weeks=[
 ['ตั้งต้นและ Cross','จับเวลาเต็มลูกแบบเดิม 12 รอบเก็บฐาน ใช้เวลามองก่อนเริ่มไม่เกิน 15 วิ วางแผนขอบขาวสองชิ้นก่อนแล้วเพิ่มเป็นสามและสี่','ลองถือขาวล่างตลอด 10 รอบ ให้สีข้างตรงอย่างน้อย 8 รอบ เล็ง 4 วิในระยะยาว'],
-['คู่แรก','ทำภาพ 01–04 จากลูกแก้เสร็จอย่างละ 5 ครั้ง แล้วสุ่มลูกจริง ทำ Cross กับ F2L แค่หนึ่งคู่ ที่เหลือใช้ Beginner ได้','บอกสีคู่และช่องปลายทางได้ก่อนบิด 8 จาก 10 ครั้ง'],
-['สี่คู่','วันละหนึ่งกลุ่มจาก 7 กลุ่ม ฝึกช้าโดยหยุดทายก่อนเปิดช่อง สลับช่องซ้ายขวา แล้วแก้ทั้งสี่คู่โดยไม่จับเวลา','ทำสองชั้นติดกัน 5 ลูกโดยไม่กลับไปใส่มุมทีละชิ้นและไม่ทำ Cross พัง'],
+['คู่แรก','ฝึกบท 1–3 สลับซ้ายขวาอย่างละ 5 ครั้ง แล้วสุ่มลูกจริง ทำ Cross กับ F2L แค่หนึ่งคู่ ที่เหลือใช้ Beginner ได้','บอกสีคู่และช่องปลายทางได้ก่อนบิด 8 จาก 10 ครั้ง'],
+['สี่คู่','ฝึกบท 4–7 แล้วสุ่มโจทย์สี่คู่ ฝึกช้าโดยหยุดทายก่อนเปิดช่อง สลับช่องซ้ายขวา แล้วแก้ทั้งสี่คู่โดยไม่จับเวลา','ทำสองชั้นติดกัน 5 ลูกโดยไม่กลับไปใส่มุมทีละชิ้นและไม่ทำ Cross พัง'],
 ['จัดตำแหน่ง PLL','วัน 1–2 ฝึก T และ Y วัน 3–4 ฝึก Ua กับ Ub วัน 5–6 ฝึก H กับ Z วัน 7 สุ่มรวม ตั้งจากลูกที่แก้แล้วทุกครั้ง','แยกทิศ Ua กับ Ub และทำถูกอย่างน้อย 9 จาก 10 เคสโดยไม่เปิดสูตร'],
 ['พลิกเหลือง OLL','วัน 1 ฝึกเส้นและ L วัน 2 ต่อ Dot วัน 3 ฝึกปลาทั้งสอง วัน 4 ฝึก H กับ Pi วัน 5–6 ฝึก U T L วัน 7 สุ่มรวม','นับขอบก่อนมุมและทำหน้าเหลืองครบ 9 จาก 10 รอบโดยไม่เสีย F2L'],
 ['เชื่อมสี่ช่วง','สุ่มเต็มลูก 12 รอบ จดเวลาสะสมจากวิดีโอตอน Cross เสร็จ สองชั้นเสร็จ เหลืองเต็ม และจบลูก ลบเวลาจุดก่อนหน้าเพื่อได้เวลาแต่ละช่วง','แยกได้ว่าช้าที่จำลายหรือหมุนสูตร ถ้าคิดนานให้ฝึกเรียกชื่อภาพ ถ้ามือสะดุดให้ซ้อมชุดละ 3–4 ท่า'],
@@ -625,7 +635,7 @@ function study(t,i){
  training=i;page=t+2
  let alg=course[i],a=start(alg),j=ids.indexOf(i),h=cname(i),g=i-nf
  lesson(page,t?0:i)
- $('#heading').innerHTML='<a id="caseback" href="#sub30/'+(t+1)+'">← '+sections[t][1]+' · ดูทุกภาพ</a><h1>'+h+'</h1>'
+ $('#heading').innerHTML='<a id="caseback" href="#sub30/'+(t+1)+(t?'':'/library')+'">← '+sections[t][1]+' · ดูทุกภาพ</a><h1>'+h+'</h1>'
  $('#label').textContent=h
  $('#lesson').innerHTML=`<div class="links"><a href="${url(ids[(j+ids.length-1)%ids.length])}">← ก่อนหน้า</a><small>${j+1} / ${ids.length}</small><a href="${url(ids[(j+1)%ids.length])}">ถัดไป →</a></div>
  <canvas class="casepic" width="200" height="200"></canvas><h2>${t?(g<3?'พลิกขอบ':g<10?'พลิกมุม':g<12?'จัดมุม':'จัดขอบ'):families[group(a)][0]}</h2>
@@ -634,11 +644,11 @@ function study(t,i){
  <p>${t?g<3?'ดูเฉพาะกากบาท มุมในภาพเป็นตัวอย่าง เมื่อครบให้ไปพลิกมุม':g<10?'ตรวจหน้าเหลืองเต็มแล้วไปจัดมุม PLL':g<12?'ตรวจไฟหน้าครบสี่ด้าน หมุน U ให้ตรงกลางแล้วไปจัดขอบ':'เช็กแถบข้างครบทั้งสี่ด้าน':families[group(a)][1]}</p>
  <details open><summary>ตั้งเคสบนลูกจริง</summary><p>เริ่มจากลูกที่แก้แล้ว ขาวล่าง เขียวหน้า ทำสูตรย้อนด้านล่างหนึ่งครั้งโดยไม่เปลี่ยนมุมถือ แล้วแก้กลับด้วยสูตรด้านบน</p><div class="formula">${reverse(alg)}</div></details>
  <details><summary>ฝึกแบบไม่ดูสูตร</summary><p>ตั้งเคสแล้วหมุน U สุ่ม ปิดหน้าจอ ลองหาทิศเริ่มด้วยตัวเอง จับเวลาตั้งแต่เห็นรูปจนจบ ทำถูกติดกัน 5 ครั้งก่อนสลับภาพ ถ้าสับสนให้ดูภาพเริ่มที่ความเร็ว 0.5× แล้วหยุดทุก 3 ท่าเพื่อทายท่าต่อไป</p></details>
- <a class="ghost" href="#sub30/${t+1}">กลับไปเลือกภาพ</a>`
+ <a class="ghost" href="#sub30/${t+1}${t?'':'/library'}">กลับไปเลือกภาพ</a>`
  preview30($('.casepic'),i)
  }else{
  page=0;seq=[];states=[solved()];pos=0
- box.innerHTML='<div class="tag">TURNFORM　/　INTERMEDIATE CFOP</div><h1>'+sections[t][1]+' <em>· '+sections[t][0]+'</em></h1>'+tabs(t)+(t===3?planner():theory[t]+`<details><summary>วิธีถือและอ่านสูตร</summary><p>R ขวา L ซ้าย U บน D ล่าง F หน้า B หลัง หมุนตามเข็มเมื่อมองตรงเข้าหน้านั้น เครื่องหมาย ′ คือทวนเข็ม 2 คือครึ่งรอบ r คือขวาสองชั้นพร้อมกัน M หมุนชั้นกลางตาม L ตัวอย่าง R U R′ U′ ให้ดัน U ด้วยนิ้วชี้ขวาและ U′ ด้วยนิ้วชี้ซ้าย เริ่มช้าให้ชั้นตรงก่อนเพิ่มความเร็ว</p></details><p>แตะภาพเพื่อดู 3D และสูตรตั้งเคส ลากลูกเพื่อดูด้านที่บังอยู่</p>`)
+ box.innerHTML='<div class="tag">TURNFORM　/　INTERMEDIATE CFOP</div><h1>'+sections[t][1]+' <em>· '+sections[t][0]+'</em></h1>'+tabs(t)+(t===3?planner():(t?theory[t]:'<a class="primary" href="#sub30/1">← กลับหลักสูตร 7 บท</a><h2>ภาคผนวก · 41 ภาพ</h2><p>เลือกเฉพาะภาพที่ติด ไม่ต้องจำทุกสูตร</p>')+`<details><summary>วิธีถือและอ่านสูตร</summary><p>R ขวา L ซ้าย U บน D ล่าง F หน้า B หลัง หมุนตามเข็มเมื่อมองตรงเข้าหน้านั้น เครื่องหมาย ′ คือทวนเข็ม 2 คือครึ่งรอบ r คือขวาสองชั้นพร้อมกัน M หมุนชั้นกลางตาม L ตัวอย่าง R U R′ U′ ให้ดัน U ด้วยนิ้วชี้ขวาและ U′ ด้วยนิ้วชี้ซ้าย เริ่มช้าให้ชั้นตรงก่อนเพิ่มความเร็ว</p></details><p>แตะภาพเพื่อดู 3D และสูตรตั้งเคส ลากลูกเพื่อดูด้านที่บังอยู่</p>`)
  if(t===3){
  report();$('#record').onsubmit=e=>{e.preventDefault();let row=all('#record input').map(x=>+x.value);if(!row.some(Boolean))return alert('กรุณากรอกเวลารวมมากกว่า 0');log.push(row);save30();e.target.reset()}
  }else{
@@ -662,6 +672,131 @@ function study(t,i){
  scrollTo(0,0)
 }
 
+let tutor=null,passed=[]
+try{passed=JSON.parse(localStorage.getItem('f2l-pass')||'[]')}catch{}
+const curriculum=[
+['รู้จักคู่และช่อง','หา 2 ชิ้นจากสีกลาง','ถือขาวล่าง เขียวหน้า ส้มขวาตามภาพ ถ้าลูกของคุณขวาเป็นสีอื่น ให้ใช้สีนั้นแทนส้มตลอดบท ทำ Cross ให้สีข้างตรงกลางก่อน แล้วมองรอยต่อระหว่างกลางเขียวกับกลางส้ม','หาให้ครบ 4 คู่บนลูกจริง ชี้มุม ขอบ และช่องปลายทางให้ถูกโดยยังไม่บิด','คู่เขียว–ส้มต้องใช้ขอบใด',['เขียว–เหลือง','เขียว–ส้ม'],'ตัดสีขาวออกจากมุมขาว–เขียว–ส้ม สองสีที่เหลือคือสีของขอบ',1],
+['ใส่คู่จากสองฝั่ง','เปิด → เลื่อน → ปิด','คู่พร้อมลงมีสีข้างที่ต่อกันทั้งสองสีเหมือนบล็อกเดียว ลองลากดูรอบลูก ถ้าสีติดกันเพียงด้านเดียว อย่าเพิ่งใส่ เริ่มจากรู้ว่าแถวไหนเปิดแล้วไม่พาคู่หนี','ใส่จากซ้ายและขวาสลับกันฝั่งละ 5 ครั้ง โดย Cross กลับมาครบทุกครั้ง','เปิดด้านขวาด้วย R ต้องปิดอย่างไร',['R′','U′'],'ย้อนชั้นที่เปิดเพื่อคืนขอบขาว ส่วน U มีหน้าที่เลื่อนคู่',0],
+['สีบนต่างกัน','พาสองชิ้นมาพบกัน','เมื่อขาวหันข้างและสองชิ้นอยู่บน ให้ดูสีหงายของมุมและขอบ ถ้าต่างกัน ลองหาตำแหน่งที่เปิดช่องแล้วมุมจะไปชิดขอบ ตัวอย่างนี้มุมอยู่เหนือช่องและขอบอยู่ด้านหลัง ถ้าตำแหน่งต่างออกไปต้องจัดก่อน','หยุดหลังท่าแรก ชี้แถบสีที่ต่อกันได้ทั้งสองสี แล้วลองทำกลับจากภาพสะท้อน','ถ้าเห็นสีบนต่างกันแต่ขอบอยู่ผิดตำแหน่ง ทำชุดเดิมทันทีไหม',['ทำได้เสมอ','ต้องเช็กตำแหน่งก่อน'],'สีบนเป็นเพียงเบาะแส ตำแหน่งสัมพัทธ์ของทั้งสองชิ้นกำหนดวิธีเปิด',1],
+['สีบนเหมือนกัน','พักชิ้นหนึ่ง แล้วเลื่อนอีกชิ้น','หมุน U อย่างเดียวจะพาทั้งสองชิ้นไปด้วยกัน ระยะห่างจึงเท่าเดิม ลองพาชิ้นหนึ่งลงจากชั้นบนชั่วคราว เลื่อนอีกชิ้นแล้วค่อยคืนชั้นที่เปิด','หยุดตอนชิ้นหนึ่งถูกพักไว้ ทายว่าถ้าเลื่อน U ชิ้นใดจะอยู่ที่เดิม ทำได้ทั้งสองตัวอย่าง','ทำไมต้องพักชิ้นหนึ่งก่อนหมุน U',['เพื่อเปลี่ยนระยะระหว่างสองชิ้น','เพื่อหมุนกลางสีเขียว'],'ชิ้นที่อยู่ต่ำกว่าชั้นบนจะไม่เคลื่อนตาม U',0],
+['เมื่อขาวหงาย','พลิกแล้วอ่านใหม่','ลองหมุน U ในใจก่อน ขาวยังหงายอยู่เสมอ ต้องใช้หน้าด้านข้างช่วยเปลี่ยนทิศ แล้วพามุมออกจากแนวก่อนปิด เพื่อให้ขาวไม่พลิกกลับขึ้นบน','ทำถึงจุดที่ขาวหันข้าง หยุดแล้วบอกสีบนทั้งสองและขั้นถัดไปได้โดยไม่ดูคำเฉลย','ท่าใดเปลี่ยนทิศขาวที่หงายอยู่หน้าขวาได้',['U2','F′'],'F′ หมุนมุมออกไปทางซ้าย ส่วน U2 เปลี่ยนเพียงตำแหน่งบนชั้นเดิม',1],
+['ชิ้นติดอยู่ในช่อง','ยกออกโดยรักษาคู่ที่ทำแล้ว','มองหาชิ้นที่หายจากชั้นบนในช่องที่ยังไม่เรียบร้อย หมุนทั้งลูกให้ช่องนั้นมาอยู่หน้าขวา ดูก่อนว่าอีกชิ้นอยู่ไหน แล้วเปิดช่อง เลื่อนชิ้นที่ยกขึ้นให้พ้นแนว ปิดกลับ ถ้าอยู่คนละช่องให้ทำทีละช่อง','ลองทั้งมุมค้างและขอบค้าง ยกออกแล้วตรวจคู่เก่าและ Cross ทุกครั้ง','ถ้ามุมอยู่ถูกแล้วแต่ขอบผิด ดึงมุมขึ้นได้ไหม',['ได้ แล้วใส่กลับเป็นคู่','ห้ามขยับมุมเลย'],'รักษาคู่ที่เสร็จสมบูรณ์ ส่วนช่องที่ยังไม่ครบใช้จัดคู่ได้',0],
+['ลงครบสี่คู่','ฝึกต่อเนื่องหลัง Cross','เริ่มจากสถานะสุ่มที่มี Cross แล้ว แต่ละช่วงแก้หนึ่งช่องบนลูกเดิม ภาพจะหมุนทั้งลูกให้ช่องใหม่มาอยู่หน้าขวา ก่อนเริ่มคู่ถัดไปให้หมุนทั้งลูกตามภาพโดยคงขาวไว้ล่าง ชื่อท่าบนแถบอิงด้านที่กำลังหันเข้าหาคุณ','ทำเอง 5 ลูกโดยไม่ย้อนกลับไปใส่มุมแยก จึงค่อยจับเวลา F2L ตั้งเป้าระยะยาว 14 วินาที รวมเวลาหาคู่','ระหว่างใส่คู่ที่มือเริ่มคล่องแล้ว ควรมองอะไร',['จ้องท่าสุดท้ายเสมอ','ลองหาชิ้นของคู่ถัดไป'],'เริ่มจากหาชิ้นเดียวก่อนเพื่อลดเวลาหยุด ถ้าพลาดให้ลดความเร็วลง',1]]
+const examples=[
+[[4,'มุม • ขอบ • ช่อง',[1,'เปิดช่องด้านขวา ขอบขาวจะขยับชั่วคราว แต่คู่ด้านหน้ายังอยู่ที่เดิม'],[2,'เลื่อนคู่ไปทางขวา ให้สีส้มตรงกลางส้ม'],[3,'คืนด้านขวา ขาวลงล่าง สองสีข้างเรียบกับกลาง']]],
+[[4,'ขวา',[1,'ยกแถวขวาขึ้น คู่ที่อยู่หน้าซ้ายจึงไม่หนีไปด้วย'],[2,'เลื่อนบล็อกทั้งคู่ไปเหนือช่องที่เปิดไว้'],[3,'หมุนขวากลับ ตรวจสีข้างและขอบขาว']],[4,'ซ้าย',[1,'ยกแถวซ้ายขึ้น ปล่อยให้คู่หน้าขวาอยู่กับที่'],[2,'เลื่อนบล็อกเข้าหาด้านซ้าย'],[3,'คืนชั้นซ้าย มองแถบเขียวและแดงข้างกลาง']]],
+[[3,'เปิดขวา',[1,'ยกมุมไปหลังขวา มุมจะชิดขอบหลัง ลากกล้องดูสีส้มที่ต่อกันด้านหลัง'],[2,'เลื่อนคู่ที่เพิ่งเกิดมาด้านหน้า ส้มจะหันขวา'],[3,'คืนชั้นขวา พาคู่ลงพร้อมกัน']],[2,'เปิดหน้า',[1,'หมุนหน้าทวนเข็ม มุมจะมาชนขอบซ้าย'],[2,'เลื่อนคู่กลับมาหน้าขวา'],[3,'คืนชั้นหน้าเพื่อปิดช่อง']]],
+[[9,'พักขอบ',[1,'พาขอบเขียว–ส้มลงกลางซ้ายชั่วคราว มุมยังอยู่บน'],[2,'เลื่อนมุมไปหลังซ้าย ขอบที่พักไว้ไม่ขยับ'],[3,'คืนชั้นหน้าเพื่อดึงขอบกลับขึ้นมา สีบนตอนนี้ต่างกัน'],[4,'จัดมุมกลับมาหน้าขวา เทียบกับบท 3'],[5,'ยกมุมขึ้นไปจับขอบหลัง'],[7,'พาคู่มาด้านหน้าแล้วปิดขวา']],[16,'พักมุม',[1,'พามุมหลังขวาลงไปพักข้างล่าง ขอบอยู่ซ้ายบน'],[2,'เลื่อนขอบจากซ้ายไปหลัง'],[3,'ดึงมุมขึ้นมา คราวนี้ทั้งสองชิ้นอยู่ติดกัน'],[4,'พาทั้งสองชิ้นหลบไปทางซ้าย'],[5,'เปิดด้านขวาให้พร้อมรับคู่'],[7,'เลื่อนครึ่งรอบแล้วคืนขวา ตรวจแถบสีอีกครั้ง']]],
+[[8,'ขาวอยู่บน',[1,'หมุนชั้นหน้าให้ขาวจากด้านบนหันไปทางซ้าย'],[2,'พามุมไปหลังซ้ายให้พ้นแนวหน้า'],[3,'คืนหน้า ขาวยังหันข้าง อ่านสีบนอีกครั้ง'],[4,'หมุนครึ่งรอบ มุมมาหน้าขวา ขอบอยู่ซ้าย'],[5,'เปิดหน้าเพื่อให้มุมชิดขอบซ้าย'],[7,'เลื่อนคู่มาหน้าแล้วปิดช่อง']]],
+[[25,'มุมค้าง',[1,'มุมถูกอยู่แล้วแต่ยังขาดขอบ ยอมยกมุมขึ้นก่อน'],[2,'เลื่อนมุมไปซ้าย ขอบหลังมาทางขวา'],[3,'คืนหน้า สังเกตคู่ที่เกิดขึ้นบนชั้นบน'],[4,'เลื่อนมาหน้าซ้าย กลับสู่ภาพบท 2'],[7,'เปิดขวา เลื่อนคู่เข้า แล้วปิด']],[31,'ขอบค้าง',[1,'ยกขอบจากกลางขวาขึ้นมาด้านหน้า'],[2,'เลื่อนขอบไปซ้ายเพื่อไม่ให้ตกกลับช่องเดิม'],[3,'คืนหน้า ตอนนี้ทั้งสองชิ้นอยู่บนแล้ว'],[4,'จัดมุมให้อยู่เหนือช่อง ขอบอยู่หลัง'],[7,'ใช้วิธีจากบท 3 จับคู่แล้วใส่']]],
+[]
+]
+const pathF='#sub30/1',numF=i=>String(i+1).padStart(2,'0')
+function school(){
+ let box=$('#sheet'),next=curriculum.findIndex((_,i)=>!passed.includes(i))
+ box.hidden=false;$('main').hidden=true
+ box.innerHTML=`<div class="tag">SUB-30　/　01　·　INTUITIVE F2L</div>
+ <div class="welcome"><div><h1>มองให้ออก<br><em>ก่อนลงมือบิด</em></h1><p>เริ่มจากสองชิ้น จบที่สองชั้น<br>7 บทสั้น ๆ ฝึกอ่านสีและทิศทาง โดยไม่ต้องท่อง 41 สูตร</p><a class="primary" href="${pathF}/learn/${next+1||1}">${next<0?'ทบทวนบทแรก':next?'เรียนต่อบท '+numF(next):'เริ่มบทแรก'}　→</a></div>
+ <div class="film">${['หาคู่','เลื่อนเข้าหากัน','ลงช่อง'].map((h,i)=>'<div><canvas width="330" height="330"></canvas><b>'+numF(i)+'　'+h+'</b></div>').join('')}</div></div>
+ <div class="syllabus"><div class="links"><h2>เส้นทางฝึก</h2><b>${passed.length} / 7 บท</b></div>
+ ${curriculum.map(([h,d],i)=>`<a class="unit" href="${pathF}/learn/${i+1}"><span>${passed.includes(i)?'✓':numF(i)}</span><canvas width="180" height="180"></canvas><div><strong>${h}</strong><small>${d}</small></div><b>↗</b></a>`).join('')}</div>
+ <div class="shelf"><h2>ภาคผนวก · เปิดเมื่อเจอเคสที่ติด</h2><p>ลองหาตำแหน่งมุมกับขอบก่อน ถ้ายังคิดทางไม่ออก ค่อยเทียบภาพและดูทางเลือกในการหมุน</p><a class="ghost" href="${pathF}/library">ค้นจาก 41 ภาพ →</a>　<button class="ghost" onclick="quiz30(0)">สุ่มทายภาพ</button></div>${tabs(0)}`
+ let a=start(extra[0][2])
+ all('.film canvas').forEach((c,i)=>draw(c,[a,run("R U",a),solved()][i],-.65,.65,4))
+ all('.unit canvas').forEach((c,i)=>draw(c,i===6?pathSteps[1]:start(extra[0][examples[i][0][0]-1]),-.65,.7,i===6?1:4))
+ scrollTo(0,0)
+}
+function practiceF(n,v=0){
+ pause()
+ let [h,d,intro,test,q,opts,reason,ans]=curriculum[n],ex=examples[n][v],mirror=n===1&&v===1
+ let cuts=[],s='',tail='',targets=[],piece='pair'
+ if(n===6){
+ let pick=a=>a[Math.floor(Math.random()*a.length)]
+ let ids=[pick([3,2]),pick([9,16]),8,pick([1,4])]
+ if(Math.random()<.5)ids.reverse()
+ tail=pick([course[nf+8],course[nf+9]])+' '+pick([course[nf+10],course[nf+11]])
+ ids.forEach((id,i)=>{
+ let alg=extra[0][id-1],color=['เขียว–ส้ม','ส้ม–น้ำเงิน','น้ำเงิน–แดง','แดง–เขียว'][i],p=tokens(s).length
+ let tips={1:'คู่ติดแล้ว เปิดหน้าให้คู่เลื่อนเข้ามา',4:'คู่ติดแล้ว เปิดขวาเพื่อรับคู่',2:'สีต่างกัน เปิดหน้าให้มุมไปชิดขอบซ้าย',3:'สีต่างกัน เปิดขวาให้มุมไปชิดขอบหลัง',8:'ขาวหงาย พลิกให้หันข้างแล้วพ้นแนวหน้า',9:'สีเหมือนกัน พักขอบแล้วเลื่อนมุม',16:'สีเหมือนกัน พักมุมแล้วเลื่อนขอบ'}
+ let label='คู่ '+(i+1)+' · '+color+'　'
+ if(tokens(alg).length>3)cuts.push([p+4,label+tips[id]])
+ s+=alg+' '
+ cuts.push([tokens(s).length,label+(tokens(alg).length>3?'ตอนนี้ดูทิศใหม่ จับแล้วใส่หน้าขวา':tips[id])])
+ s+='y ';cuts.push([tokens(s).length,i===3?'หมุนทั้งลูกกลับด้านเริ่ม ตรวจสองชั้นรอบลูก':'หมุนทั้งลูกเหมือน U ให้กลางขวามาอยู่หน้า ขาวยังอยู่ล่าง'])
+ })
+ }else{
+ s=extra[0][ex[0]-1]
+ if(mirror)s="L' U L"
+ cuts=ex.slice(2)
+ }
+ tutor={n,v,cuts,mirror,piece,ans,reason}
+ page=2;which=0;focusMode=true;pos=0;seq=tokens(s);states=[start(s+' '+tail)]
+ seq.forEach(m=>states.push(move(states.at(-1),m)))
+ $('#sheet').hidden=true;$('main').hidden=false;document.body.classList.add('tutoring')
+ $('#intro').hidden=true;$('#lesson').hidden=false;$('#letters').hidden=true;slider.max=seq.length
+ $('#heading').innerHTML=`<a id="caseback" href="${pathF}">← หลักสูตร F2L　/　${numF(n)} จาก 07</a><h1>${h}</h1><div class="chapterline">${curriculum.map((x,i)=>'<a href="'+pathF+'/learn/'+(i+1)+'" class="'+(i===n?'now':'')+'" aria-label="'+x[0]+'">'+numF(i)+'</a>').join('')}</div>`
+ $('#heading').insertAdjacentHTML('beforeend','<div id="hintF"></div>')
+ $('#lesson').innerHTML=`<h2>${d}</h2><p>${intro}</p>
+ ${!n?'<p><b>Corner · มุม</b> มี 3 สี รวมขาวหนึ่งสี<br><b>Edge · ขอบ</b> มี 2 สี ไม่มีขาวหรือเหลือง<br><b>Slot · ช่อง</b> คือที่อยู่ของคู่นี้ ระหว่างกลางสองสีเหนือกากบาท ลองแตะปุ่มเหนือภาพทีละชิ้น</p>':''}
+ <details><summary>ตั้งโจทย์นี้บนลูกจริง</summary><p>เริ่มจากลูกที่แก้แล้ว ขาวล่าง เขียวหน้า ทำตามลำดับนี้หนึ่งรอบ จากนั้นค่อยกดเล่นตามภาพ สีเทาคือชิ้นที่พักไว้ กดเปิดทุกสีเพื่อเทียบลูกจริง</p><div class="formula">${reverse(s+' '+tail)}</div><p>U บน · R ขวา · L ซ้าย · F หน้า · B หลัง · หมุนตามเข็มเมื่อมองตรงเข้าหน้านั้น เครื่องหมาย ′ ให้หมุนทวนเข็ม 2 คือครึ่งรอบ y หมุนทั้งลูกตาม U และ y′ หมุนกลับทาง</p></details>
+ <div class="checkF"><small>ลองตอบก่อนผ่านบท</small><h2>${q}</h2>${opts.map((a,i)=>'<button onclick="answerF('+i+')">'+a+'</button>').join('')}<p id="responseF" aria-live="polite"></p></div>
+ <h2>ฝึกกับลูกจริง</h2><p>${test}</p><button class="primary" id="passF" disabled onclick="passF()">ฝึกครบแล้ว · ${n===6?'ไป 2-Look OLL':'บทถัดไป'} →</button><p id="needF">ดูจนจบและตอบคำถามให้ถูกเพื่อบันทึกผลบนเครื่องนี้</p><a class="blue" href="${pathF}/library">ติดเคสอื่นอยู่? เปิดภาคผนวก ↗</a>`
+ $('#label').textContent=n===6?'4 PAIRS':mirror?'เขียว–แดง':'เขียว–ส้ม'
+ $('.strip').innerHTML=seq.map((m,j)=>'<button onclick="jump('+(j+1)+')">'+m+'</button>').join('')
+ $('#pickF').innerHTML=n===6?'<button onclick="practiceF(6)">↻ สุ่มโจทย์ใหม่</button>':!n?['มุม','ขอบ','ช่อง','คู่'].map((x,i)=>'<button class="'+(i===3?'now':'')+'" onclick="spotF('+i+',this)">'+x+'</button>').join(''):examples[n].length>1?examples[n].map((x,i)=>'<button class="'+(i===v?'now':'')+'" onclick="practiceF('+n+','+i+')">'+x[1]+'</button>').join(''):''
+ views();camera();sync();scrollTo(0,0)
+}
+function spotF(i,b){
+ tutor.piece=['corner','edge','slot','pair'][i];all('#pickF button').forEach(x=>x.classList.toggle('now',x===b))
+ focusMode=true;views();jump(i===2?3:0)
+}
+function answerF(i){
+ tutor.correct=i===tutor.ans
+ $('#responseF').textContent=tutor.correct?'ถูกแล้ว · '+tutor.reason:'ลองอีกครั้ง · '+tutor.reason
+ unlockF()
+}
+function unlockF(){
+ let ready=tutor.correct&&tutor.seen
+ $('#passF').disabled=!ready
+ $('#needF').hidden=!!ready
+}
+function passF(){
+ if(!passed.includes(tutor.n))passed.push(tutor.n)
+ try{localStorage.setItem('f2l-pass',JSON.stringify(passed))}catch{}
+ location.hash=tutor.n===6?'sub30/2':pathF+'/learn/'+(tutor.n+2)
+}
+function cueF(){
+ let {n,cuts,mirror}=tutor,j=cuts.findIndex(c=>c[0]>pos),done=j<0
+ $('#hintF').textContent=[
+ {pair:'ลองแตะ มุม → ขอบ → ช่อง แล้วกลับมาที่ คู่ เพื่อเริ่มฝึก',corner:'มุมมี 3 สี ลากลูกดูสีขาวที่ซ่อนอยู่ทางซ้าย',edge:'ขอบมี 2 สี มองหาชิ้นเขียว–ส้มที่ไม่มีขาว',slot:'ช่องอยู่ระหว่างกลางเขียวกับส้ม นี่คือภาพเมื่อลงคู่แล้ว'}[tutor.piece],
+ 'ดูสองแถบสีที่ต่อกัน เปิดด้านที่ไม่พาคู่หนี',
+ 'เทียบสีหงายของมุมกับขอบ แล้วทายว่าจะมาชิดกันตรงไหน',
+ 'หาสองชิ้นที่สีบนเหมือนกัน ทายว่าชิ้นไหนจะอยู่กับที่ตอนหมุน U',
+ 'จับตาสีขาว ลองทายว่าจะหันไปทางไหนเมื่อเปิดด้านหน้า',
+ 'หาชิ้นที่ค้างอยู่ใต้ชั้นบน และมองหาอีกชิ้นก่อนยกขึ้น',
+ 'ทำทีละคู่ หยุดตรวจ Cross ก่อนหมุนทั้งลูกตามภาพ'
+ ][n]
+ let a=states[pos],base=n===6?[[1,1],[1,-1],[-1,-1],[-1,1]][Math.min(3,seq.slice(0,pos).filter(m=>m==='y').length)]:[mirror?-1:1,1]
+ let part=y=>a.filter(o=>setup[o.id].p.join()===[base[0],y,base[1]].join())
+ let c=part(-1),e=part(0),w=c.find(o=>o.i===3)
+ let where=b=>(b[0].p[1]===1?'บน':b[0].p[1]===0?'กลาง':'ล่าง')+loc(b[0].p)
+ let match=e.every(o=>dot(o.n,c.find(x=>x.i===o.i).n)===1)
+ $('#caption').innerHTML=done?'<b>✓ '+(n===6?'ครบสี่คู่ · ตรวจสองชั้นทุกด้าน':'ลงคู่แล้ว · ตรวจ Cross และสีข้าง')+'</b>':'<b>ช่วง '+(j+1)+' / '+cuts.length+'　'+seq.slice(pos,cuts[j][0]).join(' ')+'</b><br>'+cuts[j][1]
+ $('#inspectF').textContent=done?'ลองทำเองโดยไม่ดูภาพ แล้วตอบคำถามท้ายบท':(match?'จับคู่แล้ว':'มุม '+where(c)+' · ขอบ '+where(e))+'　/　ขาวหัน'+faceTH[faces[faceOf(w)]]
+ $('#status').textContent=done?'จบตัวอย่าง':seq[pos]==='y'?'y · หมุนทั้งลูก':seq[pos]+' · '+faceTH[seq[pos][0]]+(seq[pos][1]==='2'?' 180°':seq[pos][1]?' ทวนเข็ม':' ตามเข็ม')
+ $('#nextStage').hidden=true
+ $('#goF').textContent=tutor.piece==='slot'?'กลับไปดูคู่ตั้งต้น':done?'ทำแบบฝึกท้ายบท ↓':playing?'หยุดชั่วคราว':'▶　เล่นช่วงนี้'
+ if(done&&tutor.piece==="pair"){tutor.seen=true;unlockF()}
+ let active=$('.strip .active')
+ if(active)$('.strip').scrollLeft=active.offsetLeft-$('.strip').offsetLeft-40
+}
+function playF(){
+ if(tutor.piece==='slot')return spotF(3,all('#pickF button')[3])
+ if(pos===seq.length)return $('.checkF').scrollIntoView({behavior:'smooth',block:'center'})
+ if(tutor.piece!=='pair')spotF(3,all('#pickF button')[3])
+ play.click();cueF()
+}
+
 let scrolls={}
 function route(){
  pause();$('aside').classList.remove('expand')
@@ -671,6 +806,13 @@ function route(){
  document.body.classList.toggle('basic',page===5)
  $('#steps').hidden=page!==5
  training=-1
+ tutor=null;document.body.classList.remove('tutoring')
+ let bits=location.hash.split('/')
+ if(slug==='sub30'&&(!num||num==='1')&&(!bits[2]||bits[2]==='learn')){
+ all('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#sub30'))
+ if(bits[2]==='learn'&&/^[1-7]$/.test(bits[3]))return practiceF(+bits[3]-1)
+ return school()
+ }
  if(slug==="sub30")return study(/^[1-4]$/.test(num)?+num-1:0,Number(location.hash.split("/")[2])-1)
  if(page===5){
   all('nav a').forEach((a,i)=>a.classList.toggle('on',i===5))
