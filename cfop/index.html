@@ -101,6 +101,9 @@ body.basic aside.expand .stage{height:auto}
  body.basic .strip button{min-width:24px;font-size:13px}
  nav{font-size:clamp(11px,3.2vw,14px);gap:3px}
 }
+nav{white-space:nowrap;gap:clamp(7px,1.55vw,26px)}.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}.track>*{border:1px solid #dce0eb;padding:16px;border-radius:16px;background:white;font-size:14px}.track strong{display:block;font-size:19px;margin:6px 0}.track a:hover,.track .here{background:#254ee8;color:white}.track input{height:44px;border:1px solid #ccd3df;border-radius:8px;padding:6px;font-size:17px}#sheet h2{margin:32px 0 12px}#sheet .track h2{margin:4px 0}#sheet details{max-width:800px}#sheet summary{cursor:pointer}#sheet .grid{margin-bottom:22px}
+@media(max-width:920px){nav{gap:6px;font-size:12px}.track{grid-template-columns:repeat(2,minmax(0,1fr))}.track>*{padding:12px}.track strong{font-size:16px}}
+@media(max-width:500px){nav{font-size:clamp(10px,2.83vw,13px);gap:3px;overflow-x:auto}.track small{letter-spacing:0;font-size:10px}}
 </style>
 <header><div><a class="brand" href="#overview"><svg viewBox="0 0 36 40" fill="#254ee8"><path d="M18 1 34 10 18 19 2 10Z M1 12 17 21V39L1 30Z M35 12 19 21V39L35 30Z"/><path stroke="#faf9f5" stroke-width="2" d="m9 5 17 10v20M1 21l16 9 18-10"/></svg>Turnform</a><nav></nav><button class="guide" onclick="guide()" id="guide"></button></div></header>
 <section id="steps" hidden></section><section id="sheet" hidden></section><main><article><div id="heading"></div><section id="intro"><div id="list"></div><div class="links"><a class="primary" href="#cross">เริ่มฝึก Cross</a><a class="ghost" id="go"></a></div></section><section id="lesson"></section></article>
@@ -267,7 +270,7 @@ $('#restart').onclick=()=>{jump(0);camera()}
 slider.oninput=()=>jump(+slider.value)
 onkeydown=e=>{
  if(e.key==='Escape')$('aside').classList.remove('expand')
- if($('dialog').open||/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName))return
+ if(!$('#sheet').hidden||$('dialog').open||/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName))return
  let b={' ':play,ArrowLeft:$('#prev'),ArrowRight:$('#next')}[e.key];if(b){e.preventDefault();b.click()}
 }
 const full=['Cross','First Two Layers','Orientation of the Last Layer','Permutation of the Last Layer']
@@ -288,6 +291,7 @@ const faceOf=o=>[0,1,2,3,4,5].find(j=>dot(o.n,normal(j))===1)
 const caseName=(p,i)=>p===4?permNames[i]+' Perm':p===1?labels[i]:titles[p]+' '+String(i+1).padStart(2,'0')
 let focusMode=true
 function visiblePiece(o){
+ if(mask30(training,setup[o.id].p))return false
  if(page===5)return basicVisible(o,which)
  const p=setup[o.id].p,n=dot(p,p),step=page||which+1
  if(n===1)return step>1||o.i!==2
@@ -319,6 +323,7 @@ function updateText(m){
  }else if(end)hint=checkpoints[page-1]
  else if(page===1)hint=which===3?['เขียว','ส้ม','น้ำเงิน','แดง'][pos]+' · พาขอบขาวลงให้ตรงกลาง':labels[which]
  else hint=caseName(page,which)+' · '+(page===2?'ตามหาคู่เขียว–ส้ม':page===3?'ให้เหลืองหงายครบทุกช่อง':'ให้สีข้างตรงกับชิ้นกลาง')
+ if(training>=0)hint=end?['ตรวจสีทั้งสองด้านของช่อง','ตรวจขอบเหลืองทั้งสี่','ตรวจหน้าเหลืองเต็ม','ตรวจมุมทั้งสี่','ตรวจครบทุกด้าน'][training<nf?0:training<nf+3?1:training<nf+10?2:training<nf+12?3:4]:cname(training)+' · '+(training<nf?'ตามคู่เขียว–ส้ม':ll[training-nf][1].split(' ')[0])
  $('#caption').textContent=hint
  $('#nextStage').hidden=!!page||!end
  $('#nextStage').textContent=which===3?'กลับไปดู Cross อีกครั้ง ↺':'ขั้นต่อไป · '+full[which+1]+' →'
@@ -390,12 +395,12 @@ function showStage(i){
  play.click()
 }
 function views(){
- $('.views').innerHTML='<button onclick="view()">สามมิติ</button><button onclick="view(0,Math.PI/2)">ด้านบน</button><button onclick="view(0,-Math.PI/2)">ด้านล่าง</button>'+((page||which+1)<4||page===5&&which<6?'<button class="'+(focusMode?'marked':'')+'" onclick="focusMode=!focusMode;views();paint()">'+(focusMode?'เปิดทุกสี':'เน้นชิ้นที่ฝึก')+'</button>':'')
+ $('.views').innerHTML='<button onclick="view()">สามมิติ</button><button onclick="view(0,Math.PI/2)">ด้านบน</button><button onclick="view(0,-Math.PI/2)">ด้านล่าง</button>'+((training>=nf+10&&training<nf+12)||(page||which+1)<4||page===5&&which<6?'<button class="'+(focusMode?'marked':'')+'" onclick="focusMode=!focusMode;views();paint()">'+(focusMode?'เปิดทุกสี':'เน้นชิ้นที่ฝึก')+'</button>':'')
 }
 function lesson(p,i){
  pause();which=i;pos=0;focusMode=true
  let step=p||i+1
- let s=p?banks[p][i]:stages[i].join(' ')
+ let s=training>=0?course[training]:p?banks[p][i]:stages[i].join(' ')
  seq=tokens(s);states=[p?start(s):pathSteps[i]];seq.forEach(m=>states.push(move(states.at(-1),m)))
  slider.max=seq.length
  $('#label').textContent=p?caseName(p,i).toUpperCase():'0'+step+' / 04 · '+titles[step].toUpperCase()
@@ -510,6 +515,153 @@ function beginnerLesson(i){
  views();camera();sync()
 }
 
+const edgeAlgs=["F R U R' U' F'","F U R U' R' F'"]
+const course=[...extra[0],...edgeAlgs,edgeAlgs.join(' U2 '),...extra[1].slice(20,27),...['T','Y','Ua','Ub','H','Z'].map(k=>extra[2][permNames.indexOf(k)])]
+const nf=extra[0].length
+function group(a){
+ let part=(y,i)=>a.find(o=>setup[o.id].p.join()===[1,y,1].join()&&o.i===i)
+ let c=part(-1,3),e=part(0,4)
+ if(c.p[1]!=1||e.p[1]!=1)return c.p[1]!=1?e.p[1]!=1?6:4:5
+ if([0,4].every(i=>dot(part(-1,i).n,part(0,i).n)==1))return 0
+ if(c.n[1])return 3
+ return [0,4].some(i=>part(-1,i).n[1]&&part(0,i).n[1])?2:1
+}
+const families=[
+['คู่พร้อมลง','มองหาแถบเขียวติดเขียวและส้มติดส้มทั้งสองด้าน ถ้าเห็นเพียงสีเดียวติดกันให้เช็กอีกด้านก่อน เปิดช่องจากฝั่งที่ไม่พาคู่หนี เลื่อนคู่เข้าแนวแล้วปิดช่อง ลองสองภาพนี้สลับกันจนเห็นว่าฝั่งไหนใช้ R และฝั่งไหนใช้ F′'],
+['ขาวหันข้าง · สีบนต่างกัน','ดูสติกเกอร์บนของมุมกับขอบ ถ้าเป็นคนละสี ลองจัดมุมให้อยู่เหนือช่อง แล้วคิดว่าตอนเปิดช่อง ขอบจะเคลื่อนไปด้วยไหม เป้าคือพามุมกับขอบมาชนกันตอนปิดช่อง ฝึกภาพ 02 และ 03 ก่อน เคสที่ติดกันผิดให้แยกด้วยการซ่อนชิ้นหนึ่งแล้วเลื่อน U'],
+['ขาวหันข้าง · สีบนเหมือนกัน','ถ้าเห็นเขียวทั้งคู่หรือส้มทั้งคู่ ให้ลองซ่อนมุมลงช่องว่างโดยทิ้งขอบไว้บน U เลื่อนขอบไปชิดตำแหน่งที่มุมจะกลับมา แล้วย้อนมือที่ซ่อนมุม ตรวจสองแถบสีก่อนใส่ ถ้าขอบลงไปพร้อมมุม ให้เปลี่ยนตำแหน่งเริ่มด้วย U'],
+['ขาวหงาย','ขาวต้องพลิกลงล่าง ลองเปิดช่องให้มุมเปลี่ยนทิศ เลื่อน U พามุมออกจากแนวเดิมแล้วคืนช่อง หยุดดูว่าตอนนี้ขาวหันข้างหรือยัง จากนั้นตัดสินใหม่จากสีบน อย่าพยายามหมุน U อย่างเดียวเพราะขาวจะยังหงายเสมอ'],
+['มุมค้างล่าง','ตามหาขอบคู่บนชั้น U ก่อน เลื่อนขอบให้พ้นแนวที่กำลังจะยกขึ้น ใช้ช่องของมุมเป็นช่องทำงาน เปิด–เลื่อน–ปิดเพื่อดึงมุมขึ้น ถ้ามุมถูกอยู่แล้วก็ยอมดึงออกได้ หยุดดูว่าขอบเข้าคู่ตอนดึงออกเลยหรือยัง'],
+['ขอบค้างกลาง','วางขอบที่ต้องการไว้กลางหน้าขวา หาและเลื่อนมุมไปหลบที่ฝั่งซ้ายก่อนลอง R U R′ ดูว่าขอบออกมาด้านใด ถ้ามุมกลับลงช่องให้เปลี่ยน U ตั้งต้น เมื่อทั้งสองขึ้นบนแล้วกลับไปดูขาวและสีบน'],
+['อยู่ในช่องทั้งคู่','ถ้าสองชั้นยังไม่เรียบ ให้แยกว่าขอบกลับด้าน มุมบิด หรือผิดทั้งคู่ ใช้ R U R′ ยกออกจากช่องหน้าขวาแล้วอ่านใหม่ ถ้ายังติดกันผิด ซ่อนชิ้นหนึ่ง เลื่อนอีกชิ้นแล้วคืนช่อง ฝึกแก้แบบยาวให้ได้ก่อนเทียบกับทางลัดในภาพ']
+]
+const ll=[
+['Line','ขอบซ้าย–ขวาเป็นเส้นนอน ถ้าเส้นตั้งให้หมุน U ก่อน เปิด F ทำ R U R′ U′ แล้วคืน F′'],
+['L','ขอบเหลืองอยู่หลังและซ้ายเหมือนเข็มชี้ 12 กับ 9 นาฬิกา เปิด F เหมือนเส้น แต่เริ่มชุดกลางด้วย U แล้วตามด้วย R U′ R′'],
+['Dot','ไม่มีขอบเหลืองหงาย มุมจะเหลืองกี่จุดก็ได้ ทำ Line แล้วหมุน U2 ให้ตัว L อยู่หลังซ้าย จากนั้นทำ L ลองหยุดหลัง 6 ท่าเพื่อดูรูปที่เปลี่ยน'],
+['H · 21','ไม่มีมุมหงาย มีไฟหน้าสองฝั่งตรงข้ามกัน หันคู่เหลืองมาด้านหน้าและหลัง เริ่ม R U2 แล้วสังเกตทิศ U ในช่วงกลาง'],
+['Pi · 22','ไม่มีมุมหงาย มีไฟหน้าเพียงฝั่งเดียว วางไว้ซ้าย ระวังชุด R2 ต่อเนื่องสามครั้ง คั่นด้วย U′ สองครั้งก่อน U2'],
+['U · 23','มุมหลังสองมุมหงาย เหลืองอีกคู่หันเข้าหาคุณ วางนิ้วไว้เตรียมหมุน D แล้วคืน D′ หลัง R ตัวกลาง'],
+['T · 24','มุมขวาสองมุมหงาย เหลืองอีกสองจุดหันคนละทางด้านหน้าและหลัง เริ่มด้วย r สองชั้น แต่ R′ ถัดไปหมุนเพียงชั้นเดียว'],
+['L · 25','มุมหน้าซ้ายกับหลังขวาหงายเป็นแนวทแยง เทียบจุดเหลืองด้านข้างด้วย เปิด F′ แล้วใช้ชุด r U R′ U′ r′ ก่อนจบ F R'],
+['Anti-Sune · 26','มุมหลังขวาหงายเพียงจุดเดียว เช็กด้านข้างให้ตรงภาพ เริ่ม U2 หลัง R แรก แล้วใช้ U′ สองครั้ง'],
+['Sune · 27','มุมหน้าซ้ายหงายเพียงจุดเดียว ดูเหลืองด้านหน้าที่มุมขวาประกอบ ทำ R U R′ U แล้ว R U2 R′'],
+['T Perm','มีคู่มุมสีเดียวกันหนึ่งหน้า วางคู่นั้นไว้ซ้าย สองมุมขวาจะสลับกัน ไม่ต้องสนใจขอบที่สลับตามไปด้วย'],
+['Y Perm','มองครบทั้งสี่ด้านแล้วไม่มีคู่มุมสีเดียวกัน ทำ Y หนึ่งรอบเพื่อสลับมุมทแยง เริ่มจากด้านใดก็ได้ จากนั้นหมุน U ให้มุมตรงกลาง'],
+['Ua','หันด้านที่ครบไว้หลัง ขอบหน้าต้องไปขวา ดูจากสีขอบหน้าเทียบกลางขวา ใช้ U ปกติทั้งสองข้างของชุด M U2 M′'],
+['Ub','หันด้านที่ครบไว้หลัง ขอบหน้าต้องไปซ้าย สูตรเหมือน Ua แต่เปลี่ยน U เดี่ยวทั้งสองเป็น U′ เท่านั้น'],
+['H Perm','ไม่มีด้านที่ครบ ขอบหน้าต้องไปหลังและขอบซ้ายต้องไปขวา ถือด้านใดก็ได้ ใช้ M2 ทุกครั้ง จังหวะกลางเป็น U2'],
+['Z Perm','ไม่มีด้านที่ครบ แต่ขอบหน้าต้องไปซ้ายและขอบขวาไปหลัง ถ้าขอบหน้าต้องไปขวา ให้หมุนทั้งลูกในแนวนอนหนึ่งครั้ง สูตรนี้รวม U′ ปิดท้ายแล้ว']
+]
+const sections=[
+['01','Intuitive F2L','41 ภาพ · 7 กลุ่ม','จับคู่จากสีและตำแหน่ง'],
+['02','2-Look OLL','3 + 7 สูตร','ทำกากบาทแล้วพลิกมุม'],
+['03','2-Look PLL','2 + 4 สูตร','จัดมุมแล้วค่อยจัดขอบ'],
+['04','Sub-30','8 สัปดาห์','แผนซ้อมและบันทึกเวลา']]
+const theory=[
+`<h2>เริ่มจากช่องเดียว</h2><p>ถือขาวล่าง เขียวหน้า ส้มขวาตามสีของโมเดล ถ้าลูกจริงด้านขวาเป็นสีอื่นให้แทนส้มด้วยสีนั้นตลอดบท ทำ Cross ให้สีข้างตรงทุกกลางก่อน มองรอยต่อระหว่างกลางหน้าและขวา ช่องนี้ต้องการมุมขาว–เขียว–ส้มและขอบเขียว–ส้มที่ไม่มีเหลือง</p>
+<h2>ลองกับลูกจริงในหนึ่งนาที</h2><p>เริ่มจากลูกที่แก้เสร็จ ทำ R U R′ จะเห็นคู่พร้อมลงในภาพ 04 หยุดทายว่าถ้าบิด R ส่วนไหนจะเปิด จากนั้นใช้ U′ เลื่อนคู่เข้าหาแถวที่เปิด แล้วคืน R′ ตรวจทั้งสองด้าน ลองทำซ้ำโดยไม่มองมือ แล้วเปลี่ยนเป็นภาพ 01 เพื่อเข้าจากอีกทิศ</p>
+<details open><summary>อ่านเคสเองเมื่อสุ่มทั้งลูก</summary><p>① หาให้ครบสองชิ้นก่อนบิด ถ้าอยู่คนละช่อง ดึงออกทีละชิ้นจากช่องที่ยังไม่เสร็จ ใช้ U พาชิ้นแรกหลบก่อนเปิดอีกช่อง</p><p>② ถ้าทั้งสองอยู่บน ให้ดูว่าติดถูกแล้วหรือยัง ถ้ายัง ให้ดูขาวก่อน แล้วเทียบสีบน หมุน U ให้มุมอยู่หน้าขวาเมื่อเทียบภาพที่มุมอยู่ตำแหน่งนั้น</p><p>③ ทุกครั้งที่เปิด R หรือ F′ จำว่าต้องคืน R′ หรือ F หลังเลื่อนชั้นบน ตรวจ Cross กับคู่เก่าทุกครั้ง ถ้าพัง ให้ย้อนท่าสุดท้ายกลับไปดูว่าปิดผิดด้านหรือเผลอใช้ช่องที่ทำแล้ว</p><p>④ ทำครบสี่คู่ เริ่มจากหมุนทั้งลูกให้ช่องใหม่มาอยู่หน้าขวา ต่อไปฝึกสะท้อน R U′ R′ เป็น L′ U L สำหรับช่องหน้าซ้าย และลอง R′ U R สำหรับหลังขวา โดยตั้งเคสจากสูตรย้อนก่อนเสมอ</p></details>
+<p>สูตรใต้ภาพเป็นทางเดินตัวอย่าง ลองคิดเองก่อนดู เลือกภาพเพื่อหยุดดูตำแหน่งชิ้นหลังแต่ละท่า</p>`,
+`<h2>Look 1 · ดูเฉพาะขอบ</h2><p>ถือเหลืองบน ขาวล่าง มองเฉพาะสี่ช่องติดกลางเหลือง ข้ามมุมทั้งหมด ถ้าครบสี่ข้ามไป Look 2 ถ้าเห็นหนึ่งหรือสามให้ตรวจว่าทำสองชั้นแรกครบจริงไหม ขอบล่างของภาพคือด้านที่หันเข้าหาตัว</p><h2>Look 2 · นับมุมที่หงาย</h2><p>0 มุมให้หาไฟหน้า (จุดเหลืองที่มุมทั้งสองบนหน้าเดียวกัน) เพื่อแยก H กับ Pi • 1 มุมดูจุดเหลืองด้านข้างเพื่อแยก Sune กับ Anti-Sune • 2 มุมดูว่าทแยงหรือติดกัน แล้วเช็กทิศที่เหลืองหันออก • 4 มุมข้ามไป PLL</p><p>หมุน U เทียบทั้งลายบนและแถบข้างก่อนเริ่ม สีเทาให้ละไว้ จบแล้วเหลืองต้องเต็มและสองชั้นล่างยังดี แม้สีข้างแถวบนจะไม่เรียงก็ไปต่อได้</p>`,
+`<h2>Look 1 · มองเฉพาะมุม</h2><p>ดูช่องซ้ายสุดกับขวาสุดของแถวบนแต่ละด้าน ถ้าสีเดียวกันเรียกไฟหน้า แม้ช่องกลางจะคนละสี นับได้ 1 ด้านใช้ T ไม่มีเลยใช้ Y ครบ 4 ข้ามขั้นนี้ รูปแสดงตัวอย่างขอบเพียงแบบเดียว ขอบจริงต่างได้</p><h2>Look 2 · ตั้งมุมให้ตรงก่อนอ่านขอบ</h2><p>หมุน U จนมุมตรงสีชิ้นกลางทุกด้าน ถ้าครบหนึ่งด้านให้หมุนทั้งลูกเอาด้านนั้นไว้หลัง แล้วเทียบสีขอบหน้ากับกลางซ้ายหรือขวา ถ้าไม่ครบสักด้านให้ดูว่าขอบไปฝั่งตรงข้ามหรือข้างเคียง ลูกศรบอกปลายทางของชิ้นเดิม</p><p>M คือชั้นกลางระหว่าง L กับ R หมุนตาม L (แถบหน้าลงล่าง) M′ ยกแถบหน้าขึ้น ฝึก M2 ด้วยนิ้วนางและกลางดีดต่อกัน หลังสูตรตรวจว่าต้องปรับชั้นบนครั้งสุดท้ายไหม (AUF) ถ้ามุมยังไม่เข้าชุด ให้ย้อนตรวจ Look 1</p>`]
+
+const weeks=[
+['ตั้งต้นและ Cross','จับเวลาเต็มลูกแบบเดิม 12 รอบเก็บฐาน ใช้เวลามองก่อนเริ่มไม่เกิน 15 วิ วางแผนขอบขาวสองชิ้นก่อนแล้วเพิ่มเป็นสามและสี่','ลองถือขาวล่างตลอด 10 รอบ ให้สีข้างตรงอย่างน้อย 8 รอบ เล็ง 4 วิในระยะยาว'],
+['คู่แรก','ทำภาพ 01–04 จากลูกแก้เสร็จอย่างละ 5 ครั้ง แล้วสุ่มลูกจริง ทำ Cross กับ F2L แค่หนึ่งคู่ ที่เหลือใช้ Beginner ได้','บอกสีคู่และช่องปลายทางได้ก่อนบิด 8 จาก 10 ครั้ง'],
+['สี่คู่','วันละหนึ่งกลุ่มจาก 7 กลุ่ม ฝึกช้าโดยหยุดทายก่อนเปิดช่อง สลับช่องซ้ายขวา แล้วแก้ทั้งสี่คู่โดยไม่จับเวลา','ทำสองชั้นติดกัน 5 ลูกโดยไม่กลับไปใส่มุมทีละชิ้นและไม่ทำ Cross พัง'],
+['จัดตำแหน่ง PLL','วัน 1–2 ฝึก T และ Y วัน 3–4 ฝึก Ua กับ Ub วัน 5–6 ฝึก H กับ Z วัน 7 สุ่มรวม ตั้งจากลูกที่แก้แล้วทุกครั้ง','แยกทิศ Ua กับ Ub และทำถูกอย่างน้อย 9 จาก 10 เคสโดยไม่เปิดสูตร'],
+['พลิกเหลือง OLL','วัน 1 ฝึกเส้นและ L วัน 2 ต่อ Dot วัน 3 ฝึกปลาทั้งสอง วัน 4 ฝึก H กับ Pi วัน 5–6 ฝึก U T L วัน 7 สุ่มรวม','นับขอบก่อนมุมและทำหน้าเหลืองครบ 9 จาก 10 รอบโดยไม่เสีย F2L'],
+['เชื่อมสี่ช่วง','สุ่มเต็มลูก 12 รอบ จดเวลาสะสมจากวิดีโอตอน Cross เสร็จ สองชั้นเสร็จ เหลืองเต็ม และจบลูก ลบเวลาจุดก่อนหน้าเพื่อได้เวลาแต่ละช่วง','แยกได้ว่าช้าที่จำลายหรือหมุนสูตร ถ้าคิดนานให้ฝึกเรียกชื่อภาพ ถ้ามือสะดุดให้ซ้อมชุดละ 3–4 ท่า'],
+['ลดเวลาหยุด','เล่นช้าที่ความเร็วคงที่ ระหว่างลงคู่แรกให้สายตาหาขอบหรือมุมของคู่ต่อไป ลองทายตำแหน่งแล้วหยุดตรวจทันทีหลังปิดช่อง','ทำ 10 รอบ นับครั้งที่หยุดเกิน 1 วินาที เทียบกับวันแรกของสัปดาห์ ลดให้ได้อย่างน้อยหนึ่งจุดต่อรอบถ้ายังหยุดบ่อย'],
+['ทดสอบ Sub-30','วัด Ao12 วันละชุดด้วย scramble ใหม่ นับเวลาตั้งแต่เริ่มหมุนถึงจัด U สุดท้าย ใช้เงื่อนไขเดิมทุกวัน ทวนช่วงที่เกินงบมากสุด','เป้าคือ Ao12 ต่ำกว่า 30 วินาที 3 วันแยกกัน ถ้ายังไม่ถึงให้วนสัปดาห์ที่ตรงจุดอ่อน ไม่ต้องรีบเพิ่ม Full PLL']
+]
+const metrics=['Cross','F2L','OLL','PLL'],budget=[4,14,5,6]
+let log=[]
+try{log=JSON.parse(localStorage.getItem('turnform30')||'[]')}catch{}
+function report(){
+ const rows=log.slice(-12),n=rows.length,total=r=>r.reduce((a,b)=>a+b,0)
+ let times=rows.map(total).sort((a,b)=>a-b)
+ let avg=budget.map((_,i)=>total(rows.map(r=>r[i]))/(n||1)),gap=avg.map((v,i)=>v-budget[i]),k=gap.indexOf(Math.max(...gap))
+ $('#results').innerHTML='<h2>Ao12　'+(n<12?n+' / 12':(total(times.slice(1,-1))/10).toFixed(2)+' วิ')+'</h2>'+(n?'<p>เฉลี่ยทุกครั้งในชุดล่าสุด　'+metrics.map((m,i)=>m+' '+avg[i].toFixed(2)).join(' · ')+'</p><b>'+(gap[k]>0?'เกินเป้ามากสุด '+metrics[k]+' +'+gap[k].toFixed(2)+' วิ · '+['ซ้อมวางแผนขอบก่อนเริ่ม','เล่นช้าและมองคู่ถัดไป','แยกภาพตามจำนวนเหลือง','ตั้งไฟหน้าแล้วฝึกอ่านทิศขอบ'][k]:'ทุกช่วงเฉลี่ยอยู่ในงบ ลองรักษาเวลาอีกชุด')+'</b><p>'+rows.map((r,i)=>'#'+(log.length-n+i+1)+'　'+r.join(' + ')+' = '+total(r).toFixed(2)).reverse().join('<br>')+'</p><button class="ghost" onclick="log.pop();save30()">ลบรอบล่าสุด</button>':'')
+}
+function save30(){report();try{localStorage.setItem('turnform30',JSON.stringify(log))}catch{ $('#results').append(' บันทึกได้เฉพาะหน้านี้') }}
+function planner(){
+ return `<p>วันละ 30 นาที · 5 นาที Cross / 15 นาที F2L / 5 นาทีทวนสูตร / 5 นาทีเล่นเต็มลูก วันวัดผลให้ใช้เวลา F2L บางส่วนเพิ่มได้ ตัวเลขเป็นเป้าซ้อม ปรับจำนวนสัปดาห์ตามเกณฑ์ท้ายบท</p>
+<div class="track">${metrics.map((m,i)=>'<div>'+m+'<h2>'+budget[i]+' วิ</h2></div>').join('')}</div>
+<h2>งบรวม 29 วิ · เผื่อ 1 วิ</h2><p>F2L เฉลี่ยคู่ละ 3.5 วิ รวมเวลาหาชิ้น เป้าถัดไป 24 วิ ลองแบ่ง 3 / 12 / 4 / 5 ตามลำดับ ฝึกสูตรใหม่ด้วยการดู 1 รอบ ทำช้า 3 รอบ ปิดสูตรทำเอง 5 รอบ แล้วทวนวันถัดไป วันที่ 3 และวันที่ 7</p>
+${weeks.map(([h,d,t],i)=>'<details '+(!i?'open':'')+'><summary>สัปดาห์ '+(i+1)+'　'+h+'</summary><p>'+d+'</p><b>ก่อนขยับขั้น</b><p>'+t+'</p></details>').join('')}
+<h2>สมุดซ้อม</h2><p>กรอกเวลาแต่ละช่วงเป็นวินาที เช่น วิดีโอที่จุด 4, 18, 23, 29 ให้กรอก 4, 14, 5, 6 ถ้าข้ามขั้นใส่ 0 เก็บบนเบราว์เซอร์นี้เท่านั้น Ao12 ใช้ 12 รอบล่าสุดที่แก้สำเร็จ ตัดเร็วสุดและช้าสุดอย่างละหนึ่งก่อนเฉลี่ย 10 รอบ สำหรับซ้อมส่วนตัว ไม่รองรับ DNF หรือโทษแข่งขัน</p>
+<form id="record"><div class="track">${metrics.map(m=>'<label>'+m+'<input type="number" min="0" max="3600" required step="0.01" inputmode="decimal" placeholder="วิ"></label>').join('')}</div><button class="primary">บันทึกรอบ</button></form><div id="results"></div>`
+}
+
+$('nav').insertAdjacentHTML('beforeend','<a href="#sub30">Sub-30</a>')
+let training=-1
+function mask30(i,p){
+ return p[1]===1&&(i>=nf&&i<nf+3&&dot(p,p)===3||i>=nf+10&&i<nf+12&&dot(p,p)===2)
+}
+function preview30(c,i){
+ let a=start(course[i])
+ picture(c,chapter(i)+2,a.map(o=>mask30(i,o.p)?{...o,i:6}:o))
+}
+colors[6]='#c4cedf'
+function quiz30(t){
+ let i=t===0?Math.floor(Math.random()*nf):nf+(t===1?Math.floor(Math.random()*10):10+Math.floor(Math.random()*6))
+ let k=i<nf?group(start(course[i])):i-nf
+ modal('ลองอ่านภาพ',`<p>${!t?'ขาวหันไหน สีบนเหมือนกันไหม อยู่กลุ่มไหน':t===1?'ดูขอบก่อน แล้วค่อยมองมุม ควรใช้สูตรไหน':'เช็กไฟหน้าและทิศขอบ ควรใช้สูตรไหน'}</p><canvas width="200" height="200" style="display:block;margin:auto"></canvas><details><summary>เฉลย</summary><h2>${t?cname(i):families[k][0]}</h2><p>${t?ll[k][1]:families[k][1]}</p><div class="formula">${course[i]}</div><a class="blue" onclick="this.closest('dialog').close()" href="#sub30/${t+1}/${i+1}">ดูทีละท่า ↗</a></details><button class="primary" onclick="this.closest('dialog').close();quiz30(${t})">สุ่มอีกภาพ</button>`)
+ preview30($('#body canvas'),i)
+}
+const cname=i=>i<nf?'F2L '+String(i+1).padStart(2,'0'):ll[i-nf][0]
+const chapter=i=>i<nf?0:i<nf+10?1:2
+const tabs=t=>'<div class="track">'+sections.map(([n,h,d,l],j)=>`<a class="${t===j?'here':''}" href="#sub30/${j+1}"><small>${n} / ${d}</small><strong>${h}</strong>${l}</a>`).join('')+'</div>'
+function study(t,i){
+ let box=$('#sheet'),detail=Number.isInteger(i)&&i>=0&&i<course.length&&chapter(i)===t
+ all('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#sub30'))
+ box.hidden=detail;$('main').hidden=!detail
+ let ids=course.map((_,j)=>j).filter(j=>chapter(j)===t)
+ if(!t)ids.sort((a,b)=>group(start(course[a]))-group(start(course[b])))
+ let url=j=>'#sub30/'+(t+1)+'/'+(j+1)
+ if(detail){
+ training=i;page=t+2
+ let alg=course[i],a=start(alg),j=ids.indexOf(i),h=cname(i),g=i-nf
+ lesson(page,t?0:i)
+ $('#heading').innerHTML='<a id="caseback" href="#sub30/'+(t+1)+'">← '+sections[t][1]+' · ดูทุกภาพ</a><h1>'+h+'</h1>'
+ $('#label').textContent=h
+ $('#lesson').innerHTML=`<div class="links"><a href="${url(ids[(j+ids.length-1)%ids.length])}">← ก่อนหน้า</a><small>${j+1} / ${ids.length}</small><a href="${url(ids[(j+1)%ids.length])}">ถัดไป →</a></div>
+ <canvas class="casepic" width="200" height="200"></canvas><h2>${t?(g<3?'พลิกขอบ':g<10?'พลิกมุม':g<12?'จัดมุม':'จัดขอบ'):families[group(a)][0]}</h2>
+ <p>${t?ll[g][1]:describe(2,i,a)}</p>
+ <div class="formula">${alg}</div>
+ <p>${t?g<3?'ดูเฉพาะกากบาท มุมในภาพเป็นตัวอย่าง เมื่อครบให้ไปพลิกมุม':g<10?'ตรวจหน้าเหลืองเต็มแล้วไปจัดมุม PLL':g<12?'ตรวจไฟหน้าครบสี่ด้าน หมุน U ให้ตรงกลางแล้วไปจัดขอบ':'เช็กแถบข้างครบทั้งสี่ด้าน':families[group(a)][1]}</p>
+ <details open><summary>ตั้งเคสบนลูกจริง</summary><p>เริ่มจากลูกที่แก้แล้ว ขาวล่าง เขียวหน้า ทำสูตรย้อนด้านล่างหนึ่งครั้งโดยไม่เปลี่ยนมุมถือ แล้วแก้กลับด้วยสูตรด้านบน</p><div class="formula">${reverse(alg)}</div></details>
+ <details><summary>ฝึกแบบไม่ดูสูตร</summary><p>ตั้งเคสแล้วหมุน U สุ่ม ปิดหน้าจอ ลองหาทิศเริ่มด้วยตัวเอง จับเวลาตั้งแต่เห็นรูปจนจบ ทำถูกติดกัน 5 ครั้งก่อนสลับภาพ ถ้าสับสนให้ดูภาพเริ่มที่ความเร็ว 0.5× แล้วหยุดทุก 3 ท่าเพื่อทายท่าต่อไป</p></details>
+ <a class="ghost" href="#sub30/${t+1}">กลับไปเลือกภาพ</a>`
+ preview30($('.casepic'),i)
+ }else{
+ page=0;seq=[];states=[solved()];pos=0
+ box.innerHTML='<div class="tag">TURNFORM　/　INTERMEDIATE CFOP</div><h1>'+sections[t][1]+' <em>· '+sections[t][0]+'</em></h1>'+tabs(t)+(t===3?planner():theory[t]+`<details><summary>วิธีถือและอ่านสูตร</summary><p>R ขวา L ซ้าย U บน D ล่าง F หน้า B หลัง หมุนตามเข็มเมื่อมองตรงเข้าหน้านั้น เครื่องหมาย ′ คือทวนเข็ม 2 คือครึ่งรอบ r คือขวาสองชั้นพร้อมกัน M หมุนชั้นกลางตาม L ตัวอย่าง R U R′ U′ ให้ดัน U ด้วยนิ้วชี้ขวาและ U′ ด้วยนิ้วชี้ซ้าย เริ่มช้าให้ชั้นตรงก่อนเพิ่มความเร็ว</p></details><p>แตะภาพเพื่อดู 3D และสูตรตั้งเคส ลากลูกเพื่อดูด้านที่บังอยู่</p>`)
+ if(t===3){
+ report();$('#record').onsubmit=e=>{e.preventDefault();let row=all('#record input').map(x=>+x.value);if(!row.some(Boolean))return alert('กรุณากรอกเวลารวมมากกว่า 0');log.push(row);save30();e.target.reset()}
+ }else{
+ box.insertAdjacentHTML('beforeend','<button class="ghost" onclick="quiz30('+t+')">สุ่มทายภาพ · ซ่อนคำตอบ</button>')
+ let last=-1,grid
+ ids.forEach(j=>{
+ let a=start(course[j]),k=t?+(j>=nf+(t===1?3:12)):group(a)
+ if(last!==k){
+ last=k
+ let [name,tip]=t?[['Look 1 · ขอบ','Look 2 · มุม','Look 1 · มุม','Look 2 · ขอบ'][2*(t-1)+k],'']:families[k]
+ box.insertAdjacentHTML('beforeend','<h2>'+name+'</h2>'+(tip?'<p>'+tip+'</p>':'')+'<div class="grid"></div>')
+ grid=box.lastChild
+ }
+ let b=document.createElement('a');b.href=url(j)
+ b.innerHTML='<small>'+cname(j)+'</small><canvas width="200" height="200"></canvas><b>'+course[j]+'</b>'
+ grid.append(b);preview30(b.children[1],j)
+ })
+ box.insertAdjacentHTML('beforeend','<a class="primary" href="#sub30/'+(t+2)+'">ต่อไป · '+sections[t+1][1]+' →</a>')
+ }
+ }
+ scrollTo(0,0)
+}
+
 let scrolls={}
 function route(){
  pause();$('aside').classList.remove('expand')
@@ -518,6 +670,8 @@ function route(){
  page=Math.max(0,routes.indexOf(slug))
  document.body.classList.toggle('basic',page===5)
  $('#steps').hidden=page!==5
+ training=-1
+ if(slug==="sub30")return study(/^[1-4]$/.test(num)?+num-1:0,Number(location.hash.split("/")[2])-1)
  if(page===5){
   all('nav a').forEach((a,i)=>a.classList.toggle('on',i===5))
   $('#sheet').hidden=true;$('main').hidden=false
