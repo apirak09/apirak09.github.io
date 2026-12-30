@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Arcana • Reading room</title>
 <style>
 *{box-sizing:border-box}body{--bg:#111516;--ink:#f7efdf;--gold:#e6c187;--line:#383934;--dim:#babbb3;--panel:#1a2020;margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Tahoma,Arial,sans-serif}body.light{--bg:#faf6ec;--ink:#24241f;--gold:#855c22;--line:#d9cfbc;--dim:#615f56;--panel:#f2ebdd}
@@ -108,5 +108,44 @@ $('#book').onchange=async e=>{
  if(!Array.isArray(d[0])||!d[0].slice(1).every(s=>typeof s==='string')||!d[2].every(c=>Array.isArray(c)&&typeof c[0]==='string'))throw Error()
  start(d)
  }catch{msg.textContent='เปิดไฟล์ไม่ได้ กรุณาเลือก Arcana.html ฉบับเต็มที่มีหนังสืออยู่ภายใน'}
+}
+const secret=location.hash.slice(1)
+if(secret)history.replaceState(null,'',location.pathname)
+const form=document.createElement('form')
+form.innerHTML='<label for="pin">PIN</label><div class="row"><input id="pin" autocomplete="off" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required style="width:115px;letter-spacing:6px" placeholder="••••"><button class="cta">เปิดหนังสือ</button></div><p id="feedback" role="status"></p>'
+if(/^[a-zA-Z0-9_-]{43}$/.test(secret)){
+ const panel=m.querySelector('.hero>div')
+ panel.querySelector('p').remove();panel.querySelector('.cta').remove();$('#msg').remove()
+ panel.append(form)
+ $('footer').textContent='เปิดผ่านลิงก์ส่วนตัวทุกครั้ง • ปิดแท็บเมื่ออ่านเสร็จ'
+}else{
+ m.querySelector('h2').textContent='เปิดผ่านลิงก์ส่วนตัว'
+ m.querySelector('p').textContent='เปิดลิงก์ที่มีกุญแจส่วนตัวเพื่อใส่ PIN หรือเลือกไฟล์ Arcana.html จากเครื่อง'
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const button=form.querySelector('button'),msg=$('#feedback')
+ button.disabled=true
+ try{
+ msg.textContent='กำลังดาวน์โหลดหนังสือที่เข้ารหัส…'
+ let parts=[],done=0,next=0
+ async function fetchPart(){while(next<17){
+ const i=next++,r=await fetch('./part'+String(i).padStart(3,'0')+'.bin',{referrerPolicy:'no-referrer'})
+ if(!r.ok)throw Error('network')
+ parts[i]=await r.arrayBuffer()
+ if(parts[i].byteLength!==(i===16?58440:3000000))throw Error('network')
+ msg.textContent='ดาวน์โหลดแล้ว '+(++done)+' / 17'
+ }}
+ await Promise.all(Array.from({length:4},fetchPart))
+ const buf=new Uint8Array(await new Blob(parts).arrayBuffer());parts=[]
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret+':'+$('#pin').value),'PBKDF2',false,['deriveKey'])
+ $('#pin').value=''
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:buf.slice(0,16),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt'])
+ msg.textContent='กำลังเปิดหนังสือ…'
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(16,28)},key,buf.subarray(28))
+ const raw=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ function read(id){let tag='<script id="'+id+'" type="application/json">',i=raw.indexOf(tag)+tag.length;return JSON.parse(raw.slice(i,raw.indexOf('</'+'script>',i)))}
+ Object.assign(A,read('th'));start(read('data'))
+ }catch(err){msg.textContent=err.name==='OperationError'?'PIN หรือกุญแจไม่ถูกต้อง':'เปิดไม่ได้ ลองตรวจอินเทอร์เน็ตแล้วใช้ Chrome รุ่นล่าสุด';button.disabled=false}
 }
 </script></html>
